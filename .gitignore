@@ -1,0 +1,20 @@
+# Secrets and local config
+.env
+
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Model cache (sentence-transformers / huggingface)
+.cache/
+model_cache/
+
+# n8n runtime state (SQLite DB, encryption key, local credentials)
+n8n_data/
+
+# Generated output
+out/issues/*.html
+
+# Postgres bind-mounted data (if ever added)
+pgdata/
