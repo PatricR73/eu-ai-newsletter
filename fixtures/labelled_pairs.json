@@ -1,0 +1,160 @@
+{
+  "_notes": "All articles are real, independently verified via WebFetch/WebSearch on 2026-08-08. 'body' is a factual summary extracted from the live article (not full scraped text, to avoid reproducing paywalled/copyrighted full text) — sufficient signal for embedding similarity, and representative of what the production pipeline will embed (RSS/API summaries, not full bodies). Labels are ground truth and must be approved before the tuning script runs against them.",
+  "articles": {
+    "A1": {
+      "outlet": "TechCrunch",
+      "source_type": "news",
+      "headline": "Meta refuses to sign EU's AI code of practice",
+      "byline": "Ram Iyer",
+      "date": "2025-07-18",
+      "url": "https://techcrunch.com/2025/07/18/meta-refuses-to-sign-eus-ai-code-of-practice/",
+      "body": "Meta has declined to sign the European Union's voluntary code of practice for its AI Act, which takes effect August 2, 2025. Meta's chief global affairs officer Joel Kaplan stated that the framework introduces legal uncertainties for model developers and extends beyond the AI Act's original scope. The code requires companies to document their AI systems and prohibits training on pirated content while respecting creators' requests. Kaplan argued the implementation represents regulatory overreach that will throttle the development and deployment of frontier AI models in Europe. Other major tech companies including Alphabet, Microsoft, and Mistral AI have also opposed the rules, though the European Commission has maintained its implementation timeline without delays."
+    },
+    "A2": {
+      "outlet": "Euronews",
+      "source_type": "news",
+      "headline": "Meta won't sign EU's AI Code, but who will?",
+      "byline": "Cynthia Kroet & Amandine Hess",
+      "date": "2025-07-23",
+      "url": "https://www.euronews.com/my-europe/2025/07/23/meta-wont-sign-eus-ai-code-but-who-will",
+      "body": "Meta announced it will not sign the European Commission's voluntary Code of Practice for general purpose AI models, citing concerns that the rules introduce legal uncertainties and exceed the scope of the AI Act. The code, which enters into force on August 2, 2025, addresses transparency, copyright, and safety issues for AI systems like ChatGPT and Gemini. In contrast, Anthropic, OpenAI, and Microsoft have stated they will sign the code, viewing it as advancing accountability principles. Other major tech companies including Amazon and Google have not yet commented on their positions. Meta will still need to comply with the AI Act's obligations regardless of not signing the voluntary code."
+    },
+    "A3": {
+      "outlet": "Verdict (GlobalData)",
+      "source_type": "news",
+      "headline": "Meta declines to sign EU AI code of practice",
+      "byline": "unspecified",
+      "date": "2025-07-21",
+      "url": "https://finance.yahoo.com/news/meta-declines-sign-eu-ai-090458794.html",
+      "body": "Meta announced it will not sign the European Union's voluntary code of practice for general-purpose AI models. Company executive Joel Kaplan stated that Europe is heading down the wrong path on AI and criticized the code for introducing legal uncertainties and measures beyond the AI Act's scope. The code requires signatories to publish training content summaries, comply with copyright laws, provide regular updates, and respect content owners' requests regarding dataset usage. Microsoft is reportedly considering signing the code, while OpenAI and Mistral have already done so. The European Commission's new guidelines will require companies with systemic-risk AI models to comply by August 2, 2027."
+    },
+    "B1": {
+      "outlet": "European Parliament (official)",
+      "source_type": "official",
+      "headline": "Artificial Intelligence Act: MEPs adopt landmark law",
+      "byline": "n/a (press release)",
+      "date": "2024-03-13",
+      "url": "https://www.europarl.europa.eu/news/en/press-room/20240308IPR19015/artificial-intelligence-act-meps-adopt-landmark-law",
+      "body": "The European Parliament approved the Artificial Intelligence Act with 523 votes in favor, establishing comprehensive rules to protect fundamental rights while fostering innovation. The regulation bans high-risk applications including facial recognition database creation, emotion recognition in workplaces, social scoring systems, and AI that manipulates human behavior. Law enforcement biometric identification systems face strict limitations and require judicial authorization except in narrowly defined circumstances. High-risk AI systems must maintain transparency, conduct risk assessments, keep use logs, and provide citizens the right to lodge complaints and receive explanations. The legislation includes support mechanisms for innovation through regulatory sandboxes and real-world testing opportunities for startups and small businesses."
+    },
+    "B2": {
+      "outlet": "IAPP",
+      "source_type": "news",
+      "headline": "European Parliament approves landmark AI Act, looks ahead to implementation",
+      "byline": "Caitlin Andrews",
+      "date": "2024-03-13",
+      "url": "https://iapp.org/news/a/with-eu-ai-act-on-the-books-lawmakers-look-ahead",
+      "body": "The European Parliament voted 523-46 to approve the EU AI Act, representing a major milestone in artificial intelligence regulation. The framework establishes risk-based tiers for AI technologies and mandates human oversight, data governance, and technical documentation requirements. The legislation takes effect 20 days after publication in the Official Journal, though various provisions have staggered implementation deadlines stretching several years into the future. EU Commissioner Thierry Breton stated that Europe is now a global standard-setter in AI, suggesting the regulation may influence regulatory approaches worldwide. Despite celebration over passage, stakeholders remain divided on certain elements, particularly regarding law enforcement use of facial recognition technology and concerns that vague provisions may discourage smaller companies from AI investment."
+    },
+    "C1": {
+      "outlet": "The Hacker News",
+      "source_type": "news",
+      "headline": "Italy Fines OpenAI €15 Million for ChatGPT GDPR Data Privacy Violations",
+      "byline": "Ravie Lakshmanan",
+      "date": "2024-12-23",
+      "url": "https://thehackernews.com/2024/12/italy-fines-openai-15-million-for.html",
+      "body": "Italy's data protection authority (Garante) imposed a 15 million euro fine against OpenAI for multiple GDPR violations involving ChatGPT. The violations included processing users' personal information to train the AI system without adequate legal basis, failing to notify authorities of a March 2023 security breach, and lacking age verification mechanisms that could expose minors to inappropriate content. Beyond the financial penalty, OpenAI must conduct a six-month public awareness campaign across radio, television, newspapers, and internet platforms explaining how ChatGPT collects data and educating users about their rights to object, rectify, or delete personal information. The company called the decision disproportionate and stated it intends to appeal, noting the fine exceeds its Italian revenue during the relevant period by approximately twenty times."
+    },
+    "C2": {
+      "outlet": "SecurityAffairs",
+      "source_type": "news",
+      "headline": "Italy's data protection watchdog fined OpenAI €15 million over ChatGPT's data management violations",
+      "byline": "Pierluigi Paganini",
+      "date": "2024-12-24",
+      "url": "https://securityaffairs.com/172264/laws-and-regulations/italys-data-protection-watchdog-fined-openai-e15-million.html",
+      "body": "Italy's privacy authority, Garante Privacy, imposed a 15 million euro penalty on OpenAI for improper personal data handling by ChatGPT. The investigation revealed multiple violations including failure to report a March 2023 data breach, processing user data for AI training without proper legal justification, and insufficient transparency measures. The authority also determined that OpenAI lacked adequate age verification systems, potentially exposing minors to inappropriate content. As a remedial measure, OpenAI must conduct a six-month informational campaign educating users about data collection practices and their GDPR rights. OpenAI contested the fine as disproportionate, noting it was nearly 20 times the company's Italian revenue during the period in question, and announced plans to appeal the decision."
+    },
+    "D1": {
+      "outlet": "EDPB (official)",
+      "source_type": "official",
+      "headline": "Opinion 28/2024 on certain data protection aspects related to the processing of personal data in the context of AI models",
+      "byline": "n/a (regulator opinion)",
+      "date": "2024-12-18",
+      "url": "https://www.edpb.europa.eu/documents/opinion-of-the-board-art-64/opinion-282024-on-certain-data-protection-aspects-related-to_en",
+      "body": "This opinion addresses data protection considerations arising from AI model development and deployment. The European Data Protection Board examines how personal data processing intersects with artificial intelligence systems, focusing on legal bases and compliance mechanisms under GDPR. The document was prepared in response to a formal request from the Irish Supervisory Authority regarding specific challenges posed by AI model processing. Key topics include anonymization techniques, controller-processor responsibilities, and cross-regulatory considerations for AI governance. The opinion provides guidance to data protection authorities across EU member states on supervising AI-related data processing activities."
+    },
+    "E1": {
+      "outlet": "TechCrunch",
+      "source_type": "news",
+      "headline": "EU's AI Act gets published in bloc's Official Journal, starting clock on legal deadlines",
+      "byline": "Natasha Lomas",
+      "date": "2024-07-12",
+      "url": "https://techcrunch.com/2024/07/12/eus-ai-act-gets-published-in-blocs-official-journal-starting-clock-on-legal-deadlines/",
+      "body": "The European Union's comprehensive AI regulation has been officially published, triggering a series of implementation timelines for businesses and developers. The law takes effect on August 1, 2024, with a phased rollout of different requirements over the following 24+ months. Prohibited AI uses, including social credit scoring and untargeted facial recognition scraping, become illegal in early 2025, while codes of practice and transparency requirements for general-purpose AI models begin applying in mid-2025. High-risk applications receive extended compliance periods, with some systems granted until 2027 to meet obligations. The staggered approach balances regulatory oversight with industry adaptation needs across Europe's AI ecosystem."
+    },
+    "F1": {
+      "outlet": "The Record (Recorded Future News)",
+      "source_type": "news",
+      "headline": "Italy blocks Chinese AI tool DeepSeek over privacy concerns",
+      "byline": "Suzanne Smalley",
+      "date": "2025-01-31",
+      "url": "https://therecord.media/italy-blocks-chinese-ai-tool-deepseek-over-privacy-concerns",
+      "body": "Italy's data protection authority, Garante, announced a ban on DeepSeek after the Chinese AI company claimed it does not fall under European data privacy laws. Garante rejected this position and launched an investigation, having previously requested DeepSeek disclose what personal data it collects and where it stores information. DeepSeek's privacy policy confirms user data is stored on Chinese servers. The regulator deemed the company's responses completely insufficient regarding data collection practices and user notifications. Similar scrutiny is spreading across Europe, with Ireland's Data Protection Commission and Belgium's data protection regulator also investigating the platform's handling of citizen data."
+    },
+    "F2": {
+      "outlet": "RTE News",
+      "source_type": "news",
+      "headline": "Irish watchdog contacts DeepSeek amid data concerns",
+      "byline": "Brian O'Donovan",
+      "date": "2025-01-30",
+      "url": "https://www.rte.ie/news/2025/0129/1493651-dpc-deepseek-ai/",
+      "body": "Ireland's Data Protection Commission has contacted the Chinese AI company DeepSeek regarding concerns about how it processes data from Irish users. DeepSeek's AI chatbot has become the world's most downloaded application, but regulators worry that personal information may be stored on servers in China. Italy's data protection authority has similarly reached out to DeepSeek requesting specifics about its data collection and storage practices. A Fianna Fail TD cautioned that unlike EU data safeguards, the Chinese Communist Party can use its National Security Law to access this data. Additional concerns center on potential censorship within the platform, as queries about sensitive topics like Taiwan receive evasive responses."
+    },
+    "G1": {
+      "outlet": "European Commission (official)",
+      "source_type": "official",
+      "headline": "Simpler digital rules to help EU businesses grow",
+      "byline": "n/a (press release)",
+      "date": "2025-11-19",
+      "url": "https://commission.europa.eu/news-and-media/news/simpler-digital-rules-help-eu-businesses-grow-2025-11-19_en",
+      "body": "The European Commission unveiled measures designed to reduce administrative burdens on businesses while maintaining data protection and safety standards. The digital omnibus package targets simplification across artificial intelligence, cybersecurity, and data regulations, potentially saving companies up to 5 billion euros in compliance costs by 2029. Key components include clear guidance and support for AI Act implementation with extended compliance timelines, a unified cybersecurity incident reporting system, and streamlined data access procedures through the Data Act. The European Business Wallets initiative could generate an additional 150 billion euros in annual savings by enabling digital document management and secure business communications. These legislative proposals now proceed to the European Parliament and Council for formal adoption."
+    },
+    "G2": {
+      "outlet": "EDRi (European Digital Rights)",
+      "source_type": "news",
+      "headline": "Forthcoming Digital Omnibus would mark point of no return",
+      "byline": "n/a (organization statement)",
+      "date": "2025-11-13",
+      "url": "https://edri.org/our-work/forthcoming-digital-omnibus-would-mark-point-of-no-return/",
+      "body": "Over 133 civil society organizations and trade unions are opposing the European Commission's planned Digital Omnibus, contending it represents the biggest rollback of digital fundamental rights in EU history. The Commission plans to propose the legislation on November 19, 2025, which would amend multiple existing digital laws simultaneously. The organizations warn that the changes would significantly weaken core protections including the GDPR, ePrivacy framework, and the AI Act, exposing citizens to enhanced data exploitation and surveillance. EDRi argues this deregulatory approach undermines the EU's democratic processes and treats fundamental rights as administrative burdens to be cut. The coalition urges the Commission to halt the Digital Omnibus and respect established EU democratic mechanisms rather than capitulating to corporate interests opposing existing regulatory standards."
+    },
+    "H1": {
+      "outlet": "techUK",
+      "source_type": "news",
+      "headline": "EU's AI Code of Practice: Third Draft",
+      "byline": "Theo Maiziere",
+      "date": "2025-03-11",
+      "url": "https://www.techuk.org/resource/eu-s-ai-code-of-practice-third-draft.html",
+      "body": "The EU Commission released its third draft of the General-Purpose AI Code of Practice on March 11, 2025, designed to help providers comply with obligations under the EU's AI Act. The code applies to any provider whose AI output is used in the EU, regardless of their location. Four working groups addressed transparency requirements, risk assessment procedures, technical security measures, and governance oversight. Key changes from the previous draft include removing Key Performance Indicators as a standalone element and consolidating various provisions for clarity. Stakeholders have until March 30 to submit feedback, with final approval expected in May 2025."
+    },
+    "H2": {
+      "outlet": "COMMUNIA Association",
+      "source_type": "news",
+      "headline": "3rd draft of the GPAI Code of Practice: copyright transparency is unwanted, and it shows",
+      "byline": "Teresa Nobre",
+      "date": "2025-04-04",
+      "url": "https://communia-association.org/2025/04/04/3rd-draft-of-the-gpai-code-of-practice/",
+      "body": "The third draft of the General Purpose AI Code of Practice, released March 11, 2025, represents mixed progress on copyright issues. While improvements were made regarding user rights, particularly by removing problematic output similarity measures and clarifying lawful access requirements, the draft significantly weakened copyright transparency obligations. Previously required public disclosures of copyright policies are now merely encouraged, and measures ensuring compliance with rights reservations remain limited to web-crawled content. COMMUNIA and other stakeholders criticized the regression, arguing that adequate transparency is essential to uphold the EU copyright framework and enable creators to exercise opt-out rights effectively. The final version is scheduled for May 2025."
+    }
+  },
+  "pairs": [
+    {"a": "A1", "b": "A2", "label": "MATCH", "why": "Same event (Meta declining to sign the GPAI Code of Practice), different outlets and headlines, 5 days apart."},
+    {"a": "A1", "b": "A3", "label": "MATCH", "why": "Same event as above, TechCrunch vs Verdict/GlobalData."},
+    {"a": "A2", "b": "A3", "label": "MATCH", "why": "Same event as above, Euronews vs Verdict/GlobalData."},
+    {"a": "B1", "b": "B2", "label": "MATCH", "why": "Same event (EP adopts the AI Act, 523-46 vote) same day, official EP press release vs IAPP news coverage — tests that differing source_type doesn't block a same-story match."},
+    {"a": "C1", "b": "C2", "label": "MATCH", "why": "Same event (Garante's EUR15M OpenAI fine) one day apart, two independent security-news outlets, different headline phrasing."},
+    {"a": "D1", "b": "C1", "label": "DISTINCT", "why": "Related but must not dedupe: same week, both about AI models and personal data under GDPR, but D1 is general EU-level guidance (EDPB opinion) and C1 is a specific national enforcement action against one company. Conflating these would hide a real second story."},
+    {"a": "D1", "b": "C2", "label": "DISTINCT", "why": "Same rationale as above, against the second outlet's phrasing of the enforcement story."},
+    {"a": "B1", "b": "E1", "label": "DISTINCT", "why": "Two different milestones of the same law four months apart (adoption vote vs Official Journal publication). Genuinely separate news events despite high lexical/topical overlap — must not collapse into one story."},
+    {"a": "A1", "b": "B1", "label": "DISTINCT", "why": "Unrelated events (Meta code refusal, Jul 2025 vs EP adoption vote, Mar 2024), over a year apart."},
+    {"a": "A2", "b": "C1", "label": "DISTINCT", "why": "Unrelated events (Meta code refusal vs Italy/OpenAI fine), different companies and regulatory mechanisms."},
+    {"a": "A3", "b": "D1", "label": "DISTINCT", "why": "Unrelated events (Meta code refusal vs EDPB opinion on AI models), 7 months apart."},
+    {"a": "B2", "b": "C2", "label": "DISTINCT", "why": "Unrelated events (EP adoption vs Italy/OpenAI fine), ~9 months apart."},
+    {"a": "B1", "b": "D1", "label": "DISTINCT", "why": "Both official EU-body sources but different unrelated events — tests that shared source_type doesn't trigger a false match."},
+    {"a": "E1", "b": "C1", "label": "DISTINCT", "why": "Unrelated events (AI Act Official Journal publication vs Italy/OpenAI fine), ~5 months apart."},
+    {"a": "E1", "b": "A1", "label": "DISTINCT", "why": "Unrelated events (AI Act Official Journal publication vs Meta code refusal), ~1 year apart."},
+    {"a": "F1", "b": "F2", "label": "DISTINCT", "why": "Hard negative: two different national DPAs (Italy, Ireland) acting on the same company (DeepSeek) within the same 48 hours, heavy shared vocabulary, but genuinely different actions with different weight — Italy imposed an actual block, Ireland only sent an information request. Must not collapse into one story."},
+    {"a": "G1", "b": "G2", "label": "DISTINCT", "why": "Hard negative: the Commission's own Digital Omnibus unveiling vs a civil-society coalition's opposition statement about the same forthcoming proposal, 6 days apart. Same document, same vocabulary, opposite vantage points — a proposal and a response to it, not one story."},
+    {"a": "H1", "b": "H2", "label": "DISTINCT", "why": "Hard negative: a description of the GPAI Code of Practice's third draft vs a stakeholder's critical analysis of specific provisions in that same draft, ~3.5 weeks apart (same document-review cycle, not literally the same week). Draft-description vs reaction-to-draft — related but distinct stories."}
+  ]
+}

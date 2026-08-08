@@ -1,0 +1,13 @@
+{
+  "_generated_by": "scripts/tune_thresholds.py against fixtures/labelled_pairs.json",
+  "_generated_on": "2026-08-08",
+  "_finding": "MATCH and DISTINCT bands OVERLAP on cosine similarity alone (bge-small-en-v1.5). Lowest MATCH score (B1-B2, 0.8597) is below two DISTINCT hard negatives: F1-F2 (0.8813, two national DPAs acting on the same company days apart) and H1-H2 (0.8599, a draft vs. a critical reaction to that same draft). No single pair of thresholds can route those three pairs correctly by similarity alone — the ambiguous band must span the overlap zone, not sit outside it. Sample is thin (n=5 MATCH, n=13 DISTINCT); treat these as a first empirical cut, to be re-checked as more real pairs accumulate (Slice 8 backtest, and ongoing production dedup_log review).",
+  "auto_distinct_below": 0.75,
+  "auto_match_above": 0.93,
+  "ambiguous_band": [0.75, 0.93],
+  "notes": {
+    "auto_distinct_below": "No MATCH pair scored this low or lower in the labelled set (lowest MATCH = 0.8597). 5 of 13 DISTINCT pairs fall below this and are safe to auto-classify without an LLM call.",
+    "auto_match_above": "No DISTINCT pair scored this high or higher in the labelled set (highest DISTINCT = 0.8813). Only 3 of 5 MATCH pairs (C1-C2, A1-A3, A2-A3) clear this bar; the other 2 MATCH pairs correctly fall into the ambiguous band rather than being forced through a threshold that isn't supported by the data.",
+    "ambiguous_band": "10 of 18 labelled pairs (56%) fall in this band and require the Claude LLM-judge stage. This is the headline finding: at this sample size, embedding similarity alone resolves fewer than half of realistic same-topic pairs with confidence. The LLM judge is the primary discriminator for this mechanism, not a rare fallback."
+  }
+}
