@@ -1,0 +1,362 @@
+{
+  "updatedAt": "2026-08-08T14:19:06.801Z",
+  "createdAt": "2026-08-08T13:33:20.258Z",
+  "id": "Y5AtfIAaIDywgU0Z",
+  "name": "Dedup Engine",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aab03bd6-0799-4461-aaf4-628690ec8205",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n    \"title\": \"Italy blocks Chinese AI tool DeepSeek over privacy concerns\",\n    \"url\": \"https://therecord.media/italy-blocks-chinese-ai-tool-deepseek-over-privacy-concerns\",\n    \"outlet\": \"The Record (Recorded Future News)\",\n    \"source_type\": \"news\",\n    \"publish_date\": \"2025-01-31\",\n    \"body\": \"Italy's data protection authority, Garante, announced a ban on DeepSeek after the Chinese AI company claimed it does not fall under European data privacy laws. Garante rejected this position and launched an investigation, having previously requested DeepSeek disclose what personal data it collects and where it stores information. DeepSeek's privacy policy confirms user data is stored on Chinese servers. The regulator deemed the company's responses completely insufficient regarding data collection practices and user notifications. Similar scrutiny is spreading across Europe, with Ireland's Data Protection Commission and Belgium's data protection regulator also investigating the platform's handling of citizen data.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bad62774-7eac-46a2-a688-949a583d4ede",
+      "name": "Candidate Article (TEST INPUT)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://sidecar:8000/embed",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"text\": \"{{ $json.title }}. {{ $json.body }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "dce01f36-27a4-4ac8-b712-0e2ad05e3725",
+      "name": "Embed Candidate"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, title, url, outlet, source_type, publish_date, body, 1 - (embedding <=> '[{{  $json.embedding.join(',') }}]'::vector) AS similarity\nFROM stories\nORDER BY embedding <=> '[{{  $json.embedding.join(',') }}]'::vector\nLIMIT 1;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "106c5bd6-8e39-4ae2-9c54-f7a02e55ab15",
+      "name": "Find Nearest Story",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "ZjxWAtMuapUsoYcO",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const candidate = $('Candidate Article (TEST INPUT)').item.json;\nconst nearest = $input.item.json;\nconst embeddingResp = $('Embed Candidate').item.json;\n\nconst AUTO_DISTINCT_BELOW = 0.75;\nconst AUTO_MATCH_ABOVE = 0.93;\n\nconst hasNearest = nearest && nearest.id;\n\nlet stage = 2;\nlet decision = null;\nlet reasoning = null;\nlet needsJudge = true;\n\nif (!hasNearest) {\n  stage = 0;\n  decision = 'DISTINCT';\n  reasoning = 'No prior stories in the database to compare against.';\n  needsJudge = false;\n\n} else if (nearest.similarity < AUTO_DISTINCT_BELOW) {\n  stage = 1;\n  decision = 'DISTINCT';\n  reasoning = 'Similarity ' + nearest.similarity.toFixed(4) + ' is below the auto-distinct threshold (' + AUTO_DISTINCT_BELOW + ').';\n  needsJudge = false;\n\n} else if (nearest.similarity > AUTO_MATCH_ABOVE) {\n  stage = 1;\n  decision = 'MATCH';\n  reasoning = 'Similarity ' + nearest.similarity.toFixed(4) + ' is above the auto-match threshold (' + AUTO_MATCH_ABOVE + ').';\n  needsJudge = false;\n} else {\n  stage = 2;\n  needsJudge = true;\n}\n\nreturn {\n  json: {\n    candidate_title: candidate.title,\n    candidate_url: candidate.url,\n    candidate_outlet: candidate.outlet,\n    candidate_source_type: candidate.source_type,\n    candidate_publish_date: candidate.publish_date,\n    candidate_body: candidate.body,\n    candidate_embedding: embeddingResp.embedding,\n    compared_story_id: hasNearest ? nearest.id : null,\n    compared_story_title: hasNearest ? nearest.title : null,\n    compared_story_outlet: hasNearest ? nearest.outlet : null,\n    compared_story_source_type: hasNearest ? nearest.source_type : null,\n    compared_story_publish_date: hasNearest ? nearest.publish_date : null,\n    compared_story_body: hasNearest ? nearest.body : null,\n    similarity: hasNearest ? nearest.similarity : null,\n    stage: stage,\n    decision: decision,\n    reasoning: reasoning,\n    needs_judge: needsJudge,\n    \n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "757fe3fb-3a0c-4593-b6a3-31565a3fba80",
+      "name": "Route Decision"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "773b1696-1966-4e22-9da9-2187e41459d6",
+              "leftValue": "{{ $json.needs_judge }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1056,
+        16
+      ],
+      "id": "b2cc7f6b-c7da-420f-b1af-725fe52e3179",
+      "name": "Needs LLM Judge?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.all()[0].json;\n\nconst candidate = {\n  title: data.candidate_title,\n  url: data.candidate_url,\n  outlet: data.candidate_outlet,\n  source_type: data.candidate_source_type,\n  date: data.candidate_publish_date,\n  body: data.candidate_body,\n\n};\n\nconst nearest = {\n  title: data.compared_story_title,\n  outlet: data.compared_story_outlet,\n  source_type: data.compared_story_source_type,\n  date: data.compared_story_publish_date,\n  body: data.compared_story_body,\n\n};\n\nconst score = data.similarity;\n\nconst systemPrompt = `You are adjudicating whether two news items about EU AI regulation describe the SAME specific event or DIFFERENT specific events.\n\nThis is not a topic-similarity judgment. Both items already passed a topical relevance filter and typically share significant vocabulary - the same law, the same companies, the same regulators. Your job is narrower: did the same specific action, decision, or occurrence happen, reported twice - or did two different actions, decisions, or occurrences happen that merely relate to the same broader subject?\n\nDecide MATCH only when both articles report the same underlying event: the same decision, the same vote, the same fine, the same statement, the same publication - occurring on essentially the same date, by the same actor(s). Different headlines, different outlets, different emphasis, and different exact wording do NOT make it DISTINCT. That is expected, and is exactly the case MATCH exists to catch.\n\nDecide DISTINCT when the two articles report different specific events, even if:\n- they involve the same company or the same law\n- they happened within days of each other\n- they share heavy vocabulary and framing\n- one is clearly a reaction, follow-up, draft, or response related to the other\n\nCanonical example of a DISTINCT pair that similarity alone gets wrong: one national data protection authority blocking a company's app, versus a different national data protection authority separately sending that same company a request for information, 48 hours later. Same company, same regulatory domain, same week - but two different regulators took two different actions with two different outcomes. That is DISTINCT, not MATCH, because the specific action reported is not the same action.\n\nA second canonical example, a different shape of the same trap: a regulator or standards body publishing a draft document, versus a stakeholder's detailed critical analysis of specific provisions within that same draft, published later. Even though the analysis piece describes and quotes the same draft in detail, enough that it can look like just another writeup of the draft's release, it is reporting a different thing: the stakeholder's own objections and reaction, not the fact of the draft's publication. That is DISTINCT, not MATCH: the publication and the critical response to it are two separate newsworthy occurrences, even when the response is substantive enough to restate large parts of what it's responding to.\n\nA cosine similarity score is provided for context only. It is a hint about vocabulary overlap, not evidence about whether the same event occurred. Do not defer to it if the text itself tells a different story.\n\nRespond with strict JSON and nothing else, matching this shape exactly:\n{\"decision\": \"MATCH\" or \"DISTINCT\", \"reasoning\": \"one to two sentences naming the specific fact that decided it\"}`;\n\nconst userContent = `Similarity score (context only, not decisive): ${score}`\n\nARTICLE A\nOutlet: ${nearest.outlet} (${nearest.source_type})\nDate: ${nearest.date}\nHeadline: ${nearest.title}\nBody: ${nearest.body}\n\nARTICLE B\nOutlet: ${candidate.outlet} (${candidate.source_type})\nDate: ${candidate.date}\nHeadline: ${candidate.title}\nBody: ${candidate.body}\n\nIs article B reporting the same specific event as article A, or a different one?`;\n\nreturn [{\n  json: {\n    ...data,\n    system_prompt: systemPrompt,\n    user_content: userContent,\n    \n  }\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        16
+      ],
+      "id": "c43462ce-026d-44e7-92ec-d41cc469363f",
+      "name": "Build Judge Prompt"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{  $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "={{  {model:\"claude-sonnet-5\", max_tokens: 300, system: $json.system_prompt, messages: [{role:\"user\", content: $json.user_content}]} }}",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1504,
+        16
+      ],
+      "id": "dd4f685f-7e96-4d3d-8795-539121ef9880",
+      "name": "Claude Judge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.all()[0].json;\nconst blocks = data.content || [];\nconst textBlock = blocks.find(b => b.type === 'text');\nif (!textBlock) {\n  throw new Error('Claude judge response contained no text block');\n}\n\n\n  let raw = textBlock.text.trim();\n  if (raw.startsWith('```')) {\n    raw = raw.replace(/^```(json)?/, '').replace(/```$/, '').trim();\n  \n}\n\nlet parsed;\ntry {\n  parsed = JSON.parse(raw);\n  \n} catch (e) {\n  throw new Error('Claude judge returned unparseable JSON: ' + raw);\n  \n}\n\nif (parsed.decision !== 'MATCH' && parsed.decision !== 'DISTINCT') {\n  throw new Error('Claude judge returned invalid decision: ' + parsed.decision);\n}\n  if (!parsed.reasoning) {\n    throw new Error('Claude judge response missing reasoning field');\n    \n  }\n\nconst promptData = $('Build Judge Prompt').item.json;\n\nreturn [{\n  json: {\n    candidate_title: promptData.candidate_title,\n    candidate_url: promptData.candidate_url,\n    candidate_outlet: promptData.candidate_outlet,\n    candidate_source_type: promptData.candidate_source_type,\n    candidate_publish_date: promptData.candidate_publish_date,\n    candidate_body: promptData.candidate_body,\n    candidate_embedding: promptData.candidate_embedding,\n    \n    compared_story_id: promptData.compared_story_id,\n    compared_story_title: promptData.compared_story_title,\n    stage: 2,\n    similarity: promptData.similarity,\n    decision: parsed.decision,\n    reasoning: parsed.reasoning,\n    \n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1728,
+        16
+      ],
+      "id": "1398f90b-0b06-4336-85e7-5b589c603977",
+      "name": "Parse Judge Response"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO dedup_log (candidate_title, candidate_url, compared_story_id, compared_story_title, stage, similarity, decision, reasoning) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);",
+        "options": {
+          "queryReplacement": "={{  [$json.candidate_title,$json.candidate_url, $json.compared_story_id, $json.compared_story_title, $json.stage, $json.similarity, $json.decision, $json.reasoning] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        1952,
+        16
+      ],
+      "id": "f9ea3603-ef9a-4ea4-9638-50ff9b04e2a8",
+      "name": "Log Decision",
+      "credentials": {
+        "postgres": {
+          "id": "ZjxWAtMuapUsoYcO",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Candidate Article (TEST INPUT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidate Article (TEST INPUT)": {
+      "main": [
+        [
+          {
+            "node": "Embed Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed Candidate": {
+      "main": [
+        [
+          {
+            "node": "Find Nearest Story",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Nearest Story": {
+      "main": [
+        [
+          {
+            "node": "Route Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Decision": {
+      "main": [
+        [
+          {
+            "node": "Needs LLM Judge?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs LLM Judge?": {
+      "main": [
+        [
+          {
+            "node": "Build Judge Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Judge Prompt": {
+      "main": [
+        [
+          {
+            "node": "Claude Judge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Judge": {
+      "main": [
+        [
+          {
+            "node": "Parse Judge Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Judge Response": {
+      "main": [
+        [
+          {
+            "node": "Log Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "1e759cfb-3d1a-482e-a2a2-62d08c557d10",
+  "activeVersionId": null,
+  "versionCounter": 108,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-08-08T13:33:20.260Z",
+      "createdAt": "2026-08-08T13:33:20.260Z",
+      "role": "workflow:owner",
+      "workflowId": "Y5AtfIAaIDywgU0Z",
+      "projectId": "Dlu3cJZArFFNTjTF",
+      "project": {
+        "updatedAt": "2026-08-08T13:31:39.794Z",
+        "createdAt": "2026-08-08T12:18:30.948Z",
+        "id": "Dlu3cJZArFFNTjTF",
+        "name": "Newsletter Admin <patricrg321@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "1f3669de-dc2e-4d6c-9ce2-933b451a000c"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}
