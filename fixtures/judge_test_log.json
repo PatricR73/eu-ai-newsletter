@@ -1,0 +1,74 @@
+[
+  {
+    "a": "A1",
+    "b": "A2",
+    "score": 0.9248881100254805,
+    "true_label": "MATCH",
+    "judge_decision": "MATCH",
+    "judge_reasoning": "Both articles report the same core event: Meta's announcement (via Joel Kaplan) that it will not sign the EU's voluntary AI Code of Practice ahead of its August 2, 2025 effective date, citing legal uncertainty and scope concerns.",
+    "correct": true
+  },
+  {
+    "a": "B1",
+    "b": "B2",
+    "score": 0.8596516919127034,
+    "true_label": "MATCH",
+    "judge_decision": "MATCH",
+    "judge_reasoning": "Both articles report the same event: the European Parliament's 523-vote approval of the AI Act on 13 March 2024, just with different framing and additional context in each.",
+    "correct": true
+  },
+  {
+    "a": "B1",
+    "b": "E1",
+    "score": 0.8194118355760454,
+    "true_label": "DISTINCT",
+    "judge_decision": "DISTINCT",
+    "judge_reasoning": "Article A reports the European Parliament's vote adopting the AI Act on 13 March 2024, while Article B reports the later, distinct event of the AI Act's official publication in the Official Journal in July 2024, which triggers implementation deadlines.",
+    "correct": true
+  },
+  {
+    "a": "B1",
+    "b": "D1",
+    "score": 0.7663136303426794,
+    "true_label": "DISTINCT",
+    "judge_decision": "DISTINCT",
+    "judge_reasoning": "Article A reports the European Parliament's vote adopting the AI Act in March 2024, while Article B reports the EDPB's separate publication of Opinion 28/2024 on GDPR aspects of AI models in December 2024, issued in response to an Irish DPA request\u2014different actors, different actions, and different dates.",
+    "correct": true
+  },
+  {
+    "a": "E1",
+    "b": "A1",
+    "score": 0.8390176380918705,
+    "true_label": "DISTINCT",
+    "judge_decision": "DISTINCT",
+    "judge_reasoning": "Article A reports the official publication of the EU AI Act in the Official Journal in July 2024, while Article B reports Meta's July 2025 refusal to sign the voluntary code of practice\u2014different actors, actions, and dates a year apart.",
+    "correct": true
+  },
+  {
+    "a": "F1",
+    "b": "F2",
+    "score": 0.8813154737353758,
+    "true_label": "DISTINCT",
+    "judge_decision": "DISTINCT",
+    "judge_reasoning": "Article A reports Italy's Garante imposing an actual ban on DeepSeek after finding its responses insufficient, while Article B reports Ireland's DPC separately contacting/requesting information from DeepSeek\u2014matching the canonical example of two different regulators taking two different actions (a block vs. an inquiry).",
+    "correct": true
+  },
+  {
+    "a": "G1",
+    "b": "G2",
+    "score": 0.7935310346468605,
+    "true_label": "DISTINCT",
+    "judge_decision": "DISTINCT",
+    "judge_reasoning": "Article A reports the Commission's actual unveiling of the Digital Omnibus package on Nov 19, while Article B reports a civil society coalition's advance opposition statement (Nov 13) criticizing the still-forthcoming proposal\u2014two different events: the publication versus a stakeholder reaction preceding it.",
+    "correct": true
+  },
+  {
+    "a": "H1",
+    "b": "H2",
+    "score": 0.8599308749111461,
+    "true_label": "DISTINCT",
+    "judge_decision": "DISTINCT",
+    "judge_reasoning": "Article A reports the factual publication of the third draft of the GPAI Code of Practice on March 11, 2025, while Article B is COMMUNIA's critical analysis/reaction to that same draft's copyright transparency provisions, published weeks later\u2014matching the canonical draft-publication-vs-stakeholder-critique pattern.",
+    "correct": true
+  }
+]
