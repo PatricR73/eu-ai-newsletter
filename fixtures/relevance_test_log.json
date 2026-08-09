@@ -1,0 +1,74 @@
+[
+  {
+    "id": "R1",
+    "headline": "EU begins enforcing AI Act, putting AI models under the microscope",
+    "expected_band": [
+      85,
+      100
+    ],
+    "score": 95,
+    "justification": "The article's main subject is the EU AI Act entering enforcement on 2 August 2026, detailing new transparency obligations (chatbot disclosure, deepfake labeling) and associated fines up to \u20ac15 million or 3% of turnover.",
+    "in_band": true,
+    "hard_negative": false
+  },
+  {
+    "id": "R2",
+    "headline": "EU AI Act Implementation: France Still Without Designated National Competent Authorities",
+    "expected_band": [
+      75,
+      95
+    ],
+    "score": 95,
+    "justification": "The article is directly about France's draft designation of market surveillance authorities under the EU AI Act, a core national implementation topic for this newsletter.",
+    "in_band": true,
+    "hard_negative": false
+  },
+  {
+    "id": "R3",
+    "headline": "Emeralds AI Releases 2026 AI Compliance & Governance Report as EU AI Act and U.S. State AI Laws Take Effect",
+    "expected_band": [
+      20,
+      50
+    ],
+    "score": 20,
+    "justification": "This is a vendor press release promoting a compliance report that mentions EU AI Act enforcement only in passing alongside a primary focus on U.S. state AI laws, with no substantive analysis of EU-specific regulatory content.",
+    "in_band": true,
+    "hard_negative": true
+  },
+  {
+    "id": "R4",
+    "headline": "UK sets out Bill to speed AI regulation & sandboxes",
+    "expected_band": [
+      0,
+      20
+    ],
+    "score": 2,
+    "justification": "This article is about a UK domestic bill (Regulating for Growth Bill) on regulatory reform and AI sandboxes, with no mention of the EU AI Act or EU regulation at all.",
+    "in_band": true,
+    "hard_negative": true
+  },
+  {
+    "id": "R5",
+    "headline": "OpenAI Expands ChatGPT Access With New Models, Details Emerge on Upcoming Hardware Device",
+    "expected_band": [
+      0,
+      10
+    ],
+    "score": 0,
+    "justification": "The article is entirely about OpenAI's product updates and hardware plans with no mention of EU AI regulation or the AI Act.",
+    "in_band": true,
+    "hard_negative": true
+  },
+  {
+    "id": "R6",
+    "headline": "EU General Court upholds Apple's gatekeeper designation under Digital Markets Act",
+    "expected_band": [
+      0,
+      10
+    ],
+    "score": 2,
+    "justification": "This article is entirely about the Digital Markets Act and Apple's gatekeeper designation, with no mention of the EU AI Act or AI regulation at all.",
+    "in_band": true,
+    "hard_negative": true
+  }
+]

@@ -1,0 +1,81 @@
+{
+  "_note": "Real, independently-verified articles spanning the relevance spectrum for the EU AI regulation newsletter. Bands are ranges, not exact targets, since scoring is independent/absolute per-article, not comparative. Hard negatives (marked) exist specifically to catch a scorer that pattern-matches on 'AI' or 'EU' keywords alone rather than the actual EU-AI-regulation subject.",
+  "articles": [
+    {
+      "id": "R1",
+      "outlet": "Help Net Security",
+      "source_type": "news",
+      "headline": "EU begins enforcing AI Act, putting AI models under the microscope",
+      "byline": "Sinisa Markovic",
+      "date": "2026-08-04",
+      "url": "https://www.helpnetsecurity.com/2026/08/04/eu-ai-act-enforcement-ai-models/",
+      "body": "Europe's fight to regulate AI models moved from paper to practice on 2 August 2026, when the European Commission's AI Office and national authorities began enforcing the AI Act. On the same date, new transparency rules took effect, requiring certain AI systems to tell users when they're interacting with AI and when content has been generated or altered by it. Under these rules, chatbots have to identify themselves as automated systems, deepfakes need a label, and machine-made or edited content must carry machine-readable marks so it can be detected automatically. Companies that ignore these obligations risk fines of up to €15 million or 3% of their worldwide annual turnover, whichever is higher.",
+      "expected_band": [85, 100],
+      "why": "Direct, official EU AI Act enforcement news from the AI Office itself — exactly the core subject of the newsletter."
+    },
+    {
+      "id": "R2",
+      "outlet": "AI-Regulation.com (MIAI)",
+      "source_type": "official",
+      "headline": "EU AI Act Implementation: France Still Without Designated National Competent Authorities",
+      "byline": "Team AI regulation",
+      "date": "2026-01-20",
+      "url": "https://ai-regulation.com/eu-ai-act-implementation-france-still-without-designated-national-competent-authorities/",
+      "body": "On September 9, 2025, the Directorate-General for Enterprises (DGE) of the French Ministry of the Economy, Finance and Industrial, Energy and Digital Sovereignty published a draft designation of market surveillance authorities (MSAs) designated under the EU AI Act. This draft designation establishes a governance framework which, given the profusion of MSAs designated and numerous shared responsibilities involved, can be considered complex. It should be noted, however, that this draft does not create any new authorities, which means that most operators will refer to their usual regulators.",
+      "expected_band": [75, 95],
+      "why": "National implementation of the AI Act by a member state — explicitly one of the newsletter's core coverage areas."
+    },
+    {
+      "id": "R3",
+      "outlet": "EINPresswire.com",
+      "source_type": "news",
+      "headline": "Emeralds AI Releases 2026 AI Compliance & Governance Report as EU AI Act and U.S. State AI Laws Take Effect",
+      "byline": "Emeralds AI",
+      "date": "2025-12-10",
+      "url": "https://www.einpresswire.com/article/874337579/emeralds-ai-releases-2026-ai-compliance-governance-report-as-eu-ai-act-and-u-s-state-ai-laws-take-effect",
+      "body": "Emeralds AI announced the release of its 2026 AI Compliance & Governance Report, a comprehensive guide addressing the regulatory inflection point now facing U.S. and EU organizations. As the EU AI Act moves into enforcement and state-level AI regulations proliferate, companies face a critical gap: most understand AI governance in theory but few can demonstrate auditable, continuous compliance in practice. The white paper consolidates guidance across 10 regulated industries and addresses the patchwork of California, Colorado, New York, and emerging Illinois AI rules alongside EU AI Act requirements — providing the single source of truth organizations need before January 2026 enforcement begins.",
+      "expected_band": [20, 50],
+      "why": "Genuinely discusses the EU AI Act (penalties, enforcement date) but it is a vendor press release where the Act is a minor fraction of the content, sharing billing with unrelated U.S. state laws.",
+      "hard_negative": true
+    },
+    {
+      "id": "R4",
+      "outlet": "IT Brief UK",
+      "source_type": "news",
+      "headline": "UK sets out Bill to speed AI regulation & sandboxes",
+      "byline": "Karen Joy Bacudo",
+      "date": "2026-05-18",
+      "url": "https://itbrief.co.uk/story/uk-sets-out-bill-to-speed-ai-regulation-sandboxes",
+      "body": "The UK government has set out a new Regulating for Growth Bill as part of the legislative agenda in the latest King's Speech. The Bill aims to reshape how regulators oversee fast-moving sectors, including artificial intelligence and other digital technologies. Ministers have presented it as a response to concerns that existing rules and agencies are not adapting quickly enough to innovation. Under the plans, departments would gain new powers to revise or repeal regulations deemed outdated or burdensome. The package would also expand the use of regulatory sandboxes, allowing companies and public bodies to test new products and services under supervision.",
+      "expected_band": [0, 20],
+      "why": "Hard negative: genuine AI regulation news, but the UK (post-Brexit, non-EU) is the wrong jurisdiction entirely, and the article never mentions the EU AI Act. Tests that the scorer doesn't reward on 'AI regulation' keywords alone.",
+      "hard_negative": true
+    },
+    {
+      "id": "R5",
+      "outlet": "The AI Insider",
+      "source_type": "news",
+      "headline": "OpenAI Expands ChatGPT Access With New Models, Details Emerge on Upcoming Hardware Device",
+      "byline": "James Dargan",
+      "date": "2026-08-07",
+      "url": "https://theaiinsider.tech/2026/08/07/openai-expands-chatgpt-access-with-new-models-details-emerge-on-upcoming-hardware-device/",
+      "body": "OpenAI announced it is removing limits on text-based chats for all ChatGPT users, a platform that recently surpassed 1 billion weekly users. The update introduces a new GPT-5.6 Luna model as the default for Free and Go tier users, replacing GPT-5.5, alongside a new 'Think' button allowing users to select higher reasoning power for complex questions. Plus and Pro users will gain access to an upgraded GPT-5.6 Sol model designed for quicker tasks such as research, writing, and planning, along with a thinking slider to adjust reasoning depth. OpenAI said internal testing showed factual errors dropped 62% for GPT-5.6 Luna and 68% for GPT-5.6 Sol compared to GPT-5.5-Instant.",
+      "expected_band": [0, 10],
+      "why": "Plain AI product news with zero regulatory or EU angle — the kind of filler an RSS feed on 'AI' would pull in that must score near zero.",
+      "hard_negative": true
+    },
+    {
+      "id": "R6",
+      "outlet": "JURIST",
+      "source_type": "news",
+      "headline": "EU General Court upholds Apple's gatekeeper designation under Digital Markets Act",
+      "byline": "Leah Talyansky",
+      "date": "2026-07-09",
+      "url": "https://www.jurist.org/news/2026/07/eu-general-court-upholds-apples-gatekeeper-designation-under-digital-markets-act/",
+      "body": "The General Court of the EU on Wednesday dismissed Apple's challenge to its designation as a 'gatekeeper' under the bloc's Digital Markets Act (DMA), handing the European Commission a significant victory in one of the first major judicial tests of the law. In Joined Cases T-1079/23, T-1080/23, and T-214/24, the court rejected Apple's challenge to the Commission's September 5, 2023 gatekeeper designation, confirming the Commission's authority to classify the App Store and iOS operating system as core platform services subject to DMA obligations. The court also ruled inadmissible Apple's challenges concerning the Commission's classification of iMessage as a core platform service.",
+      "expected_band": [0, 10],
+      "why": "Hard negative: real EU regulatory enforcement news, but about the Digital Markets Act, not AI at all. Tests that the scorer doesn't reward on 'EU + regulation' keywords alone.",
+      "hard_negative": true
+    }
+  ]
+}
