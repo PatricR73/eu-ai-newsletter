@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-08-08T14:19:06.801Z",
+  "updatedAt": "2026-08-09T20:45:32.395Z",
   "createdAt": "2026-08-08T13:33:20.258Z",
   "id": "Y5AtfIAaIDywgU0Z",
   "name": "Dedup Engine",
@@ -21,7 +21,7 @@
     {
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "{\n    \"title\": \"Italy blocks Chinese AI tool DeepSeek over privacy concerns\",\n    \"url\": \"https://therecord.media/italy-blocks-chinese-ai-tool-deepseek-over-privacy-concerns\",\n    \"outlet\": \"The Record (Recorded Future News)\",\n    \"source_type\": \"news\",\n    \"publish_date\": \"2025-01-31\",\n    \"body\": \"Italy's data protection authority, Garante, announced a ban on DeepSeek after the Chinese AI company claimed it does not fall under European data privacy laws. Garante rejected this position and launched an investigation, having previously requested DeepSeek disclose what personal data it collects and where it stores information. DeepSeek's privacy policy confirms user data is stored on Chinese servers. The regulator deemed the company's responses completely insufficient regarding data collection practices and user notifications. Similar scrutiny is spreading across Europe, with Ireland's Data Protection Commission and Belgium's data protection regulator also investigating the platform's handling of citizen data.\"\n}",
+        "jsonOutput": "{\n  \"title\": \"Irish watchdog contacts DeepSeek amid data concerns\",\n  \"url\": \"https://www.rte.ie/news/2025/0129/1493651-dpc-deepseek-ai/\",\n  \"outlet\": \"RTE News\",\n  \"source_type\": \"news\",\n  \"publish_date\": \"2025-01-30\",\n  \"body\": \"Ireland's Data Protection Commission has contacted the Chinese AI company DeepSeek regarding concerns about how it processes data from Irish users. DeepSeek's AI chatbot has become the world's most downloaded application, but regulators worry that personal information may be stored on servers in China. Italy's data protection authority has similarly reached out to DeepSeek requesting specifics about its data collection and storage practices. A Fianna Fail TD cautioned that unlike EU data safeguards, the Chinese Communist Party can use its National Security Law to access this data. Additional concerns center on potential censorship within the platform, as queries about sensitive topics like Taiwan receive evasive responses.\"\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.set",
@@ -39,7 +39,7 @@
         "url": "http://sidecar:8000/embed",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n    \"text\": \"{{ $json.title }}. {{ $json.body }}\"\n}",
+        "jsonBody": "={{  JSON.stringify({ text: $json.title + \". \" + $json.body }) }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -93,23 +93,24 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "strict",
+            "typeValidation": "loose",
             "version": 3
           },
           "conditions": [
             {
               "id": "773b1696-1966-4e22-9da9-2187e41459d6",
-              "leftValue": "{{ $json.needs_judge }}",
+              "leftValue": "={{  $json.needs_judge }}",
               "rightValue": "true",
               "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
               }
             }
           ],
           "combinator": "and"
         },
+        "looseTypeValidation": true,
         "options": {}
       },
       "type": "n8n-nodes-base.if",
@@ -123,7 +124,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const data = $input.all()[0].json;\n\nconst candidate = {\n  title: data.candidate_title,\n  url: data.candidate_url,\n  outlet: data.candidate_outlet,\n  source_type: data.candidate_source_type,\n  date: data.candidate_publish_date,\n  body: data.candidate_body,\n\n};\n\nconst nearest = {\n  title: data.compared_story_title,\n  outlet: data.compared_story_outlet,\n  source_type: data.compared_story_source_type,\n  date: data.compared_story_publish_date,\n  body: data.compared_story_body,\n\n};\n\nconst score = data.similarity;\n\nconst systemPrompt = `You are adjudicating whether two news items about EU AI regulation describe the SAME specific event or DIFFERENT specific events.\n\nThis is not a topic-similarity judgment. Both items already passed a topical relevance filter and typically share significant vocabulary - the same law, the same companies, the same regulators. Your job is narrower: did the same specific action, decision, or occurrence happen, reported twice - or did two different actions, decisions, or occurrences happen that merely relate to the same broader subject?\n\nDecide MATCH only when both articles report the same underlying event: the same decision, the same vote, the same fine, the same statement, the same publication - occurring on essentially the same date, by the same actor(s). Different headlines, different outlets, different emphasis, and different exact wording do NOT make it DISTINCT. That is expected, and is exactly the case MATCH exists to catch.\n\nDecide DISTINCT when the two articles report different specific events, even if:\n- they involve the same company or the same law\n- they happened within days of each other\n- they share heavy vocabulary and framing\n- one is clearly a reaction, follow-up, draft, or response related to the other\n\nCanonical example of a DISTINCT pair that similarity alone gets wrong: one national data protection authority blocking a company's app, versus a different national data protection authority separately sending that same company a request for information, 48 hours later. Same company, same regulatory domain, same week - but two different regulators took two different actions with two different outcomes. That is DISTINCT, not MATCH, because the specific action reported is not the same action.\n\nA second canonical example, a different shape of the same trap: a regulator or standards body publishing a draft document, versus a stakeholder's detailed critical analysis of specific provisions within that same draft, published later. Even though the analysis piece describes and quotes the same draft in detail, enough that it can look like just another writeup of the draft's release, it is reporting a different thing: the stakeholder's own objections and reaction, not the fact of the draft's publication. That is DISTINCT, not MATCH: the publication and the critical response to it are two separate newsworthy occurrences, even when the response is substantive enough to restate large parts of what it's responding to.\n\nA cosine similarity score is provided for context only. It is a hint about vocabulary overlap, not evidence about whether the same event occurred. Do not defer to it if the text itself tells a different story.\n\nRespond with strict JSON and nothing else, matching this shape exactly:\n{\"decision\": \"MATCH\" or \"DISTINCT\", \"reasoning\": \"one to two sentences naming the specific fact that decided it\"}`;\n\nconst userContent = `Similarity score (context only, not decisive): ${score}`\n\nARTICLE A\nOutlet: ${nearest.outlet} (${nearest.source_type})\nDate: ${nearest.date}\nHeadline: ${nearest.title}\nBody: ${nearest.body}\n\nARTICLE B\nOutlet: ${candidate.outlet} (${candidate.source_type})\nDate: ${candidate.date}\nHeadline: ${candidate.title}\nBody: ${candidate.body}\n\nIs article B reporting the same specific event as article A, or a different one?`;\n\nreturn [{\n  json: {\n    ...data,\n    system_prompt: systemPrompt,\n    user_content: userContent,\n    \n  }\n}\n];"
+        "jsCode": "const data = $input.all()[0].json;\n\nconst candidate = {\n  title: data.candidate_title,\n  url: data.candidate_url,\n  outlet: data.candidate_outlet,\n  source_type: data.candidate_source_type,\n  date: data.candidate_publish_date,\n  body: data.candidate_body,\n\n};\n\nconst nearest = {\n  title: data.compared_story_title,\n  outlet: data.compared_story_outlet,\n  source_type: data.compared_story_source_type,\n  date: data.compared_story_publish_date,\n  body: data.compared_story_body,\n\n};\n\nconst score = data.similarity;\n\nconst systemPrompt = `You are adjudicating whether two news items about EU AI regulation describe the SAME specific event or DIFFERENT specific events.\n\nThis is not a topic-similarity judgment. Both items already passed a topical relevance filter and typically share significant vocabulary - the same law, the same companies, the same regulators. Your job is narrower: did the same specific action, decision, or occurrence happen, reported twice - or did two different actions, decisions, or occurrences happen that merely relate to the same broader subject?_\n\nDecide MATCH only when both articles report the same underlying event: the same decision, the same vote, the same fine, the same statement, the same publication - occurring on essentially the same date, by the same actor(s). Different headlines, different outlets, different emphasis, and different exact wording do NOT make it DISTINCT. That is expected, and is exactly the case MATCH exists to catch.\n\nDecide DISTINCT when the two articles report different specific events, even if:\n- they involve the same company or the same law\n- they happened within days of each other\n- they share heavy vocabulary and framing\n- one is clearly a reaction, follow-up, draft, or response related to the other\n\nCanonical example of a DISTINCT pair that similarity alone gets wrong: one national data protection authority blocking a company's app, versus a different national data protection authority separately sending that same company a request for information, 48 hours later. Same company, same regulatory domain, same week - but two different regulators took two different actions with two different outcomes. That is DISTINCT, not MATCH, because the specific action reported is not the same action.\n\nA second canonical example, a different shape of the same trap: a regulator or standards body publishing a draft document, versus a stakeholder's detailed critical analysis of specific provisions within that same draft, published later. Even though the analysis piece describes and quotes the same draft in detail, enough that it can look like just another writeup of the draft's release, it is reporting a different thing: the stakeholder's own objections and reaction, not the fact of the draft's publication. That is DISTINCT, not MATCH: the publication and the critical response to it are two separate newsworthy occurrences, even when the response is substantive enough to restate large parts of what it's responding to.\n\nA cosine similarity score is provided for context only. It is a hint about vocabulary overlap, not evidence about whether the same event occurred. Do not defer to it if the text itself tells a different story.\n\nRespond with strict JSON and nothing else, matching this shape exactly:\n{\"decision\": \"MATCH\" or \"DISTINCT\", \"reasoning\": \"one to two sentences naming the specific fact that decided it\"}`;\n\nconst userContent = `Similarity score (context only, not decisive): ${score}\n\nARTICLE A\nOutlet: ${nearest.outlet} (${nearest.source_type})\nDate: ${nearest.date}\nHeadline: ${nearest.title}\nBody: ${nearest.body}\n\nARTICLE B\nOutlet: ${candidate.outlet} (${candidate.source_type})\nDate: ${candidate.date}\nHeadline: ${candidate.title}\nBody: ${candidate.body}\n\nIs article B reporting the same specific event as article A, or a different one?`;\n\nreturn [{\n  json: {\n    ...data,\n    system_prompt: systemPrompt,\n    user_content: userContent,\n    \n  }\n}\n]"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -143,25 +144,17 @@
           "parameters": [
             {
               "name": "x-api-key",
-              "value": "={{  $env.ANTHROPIC_API_KEY }}"
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
             },
             {
               "name": "anthropic-version",
               "value": "2023-06-01"
-            },
-            {
-              "name": "content-type",
-              "value": "application/json"
             }
           ]
         },
         "sendBody": true,
-        "specifyBody": "={{  {model:\"claude-sonnet-5\", max_tokens: 300, system: $json.system_prompt, messages: [{role:\"user\", content: $json.user_content}]} }}",
-        "bodyParameters": {
-          "parameters": [
-            {}
-          ]
-        },
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"claude-sonnet-5\", max_tokens: 300, system: $json.system_prompt, messages: [{ role: \"user\", content: $json.user_content }] }) }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -197,11 +190,81 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.7,
       "position": [
-        1952,
+        2176,
         16
       ],
       "id": "f9ea3603-ef9a-4ea4-9638-50ff9b04e2a8",
       "name": "Log Decision",
+      "credentials": {
+        "postgres": {
+          "id": "ZjxWAtMuapUsoYcO",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1952,
+        16
+      ],
+      "id": "ee9fb9b6-e0ab-4a68-80f3-8ce53cd84976",
+      "name": "Prepare Log Entry"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d83eeccd-05c3-419c-9754-53bd8dfdb892",
+              "leftValue": "={{ $('Prepare Log Entry').first().json.decision }}",
+              "rightValue": "DISTINCT",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2400,
+        16
+      ],
+      "id": "52994d3a-6e21-4904-9681-782fb168b022",
+      "name": "Is DISTINCT?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO stories (title, url, outlet, source_type, publish_date, body, embedding) VALUES ($1, $2, $3, $4, $5, $6, $7::vector);",
+        "options": {
+          "queryReplacement": "={{  [$('Prepare Log Entry').first().json.candidate_title,$('Prepare Log Entry').first().json.candidate_url, $('Prepare Log Entry').first().json.candidate_outlet, $('Prepare Log Entry').first().json.candidate_source_type, $('Prepare Log Entry').first().json.candidate_publish_date, $('Prepare Log Entry').first().json.candidate_body, '[' + $('Prepare Log Entry').first().json.candidate_embedding.toString() + ']'] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        2624,
+        16
+      ],
+      "id": "92142c38-3fca-423d-bb68-ebeca6aa82f2",
+      "name": "Insert New Story",
       "credentials": {
         "postgres": {
           "id": "ZjxWAtMuapUsoYcO",
@@ -277,7 +340,7 @@
         ],
         [
           {
-            "node": "Log Decision",
+            "node": "Prepare Log Entry",
             "type": "main",
             "index": 0
           }
@@ -310,7 +373,40 @@
       "main": [
         [
           {
+            "node": "Prepare Log Entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Log Entry": {
+      "main": [
+        [
+          {
             "node": "Log Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Decision": {
+      "main": [
+        [
+          {
+            "node": "Is DISTINCT?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is DISTINCT?": {
+      "main": [
+        [
+          {
+            "node": "Insert New Story",
             "type": "main",
             "index": 0
           }
@@ -329,9 +425,9 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "1e759cfb-3d1a-482e-a2a2-62d08c557d10",
+  "versionId": "de236c6f-83fa-4d2e-a5cd-2e7f194f9791",
   "activeVersionId": null,
-  "versionCounter": 108,
+  "versionCounter": 167,
   "triggerCount": 0,
   "sourceWorkflowId": null,
   "tags": [],
