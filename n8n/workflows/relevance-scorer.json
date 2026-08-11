@@ -16,7 +16,7 @@
         0
       ],
       "id": "fa0e149b-b2c2-40fc-807a-873740d06a95",
-      "name": "When clicking ‘Execute workflow’"
+      "name": "When clicking \u2018Execute workflow\u2019"
     },
     {
       "parameters": {
@@ -35,64 +35,38 @@
     },
     {
       "parameters": {
-        "jsCode": "const data = $input.all()[0].json;\n\nconst article = {\n  title: data.title,\n  url: data.url,\n  outlet: data.outlet,\n  source_type: data.source_type,\n  date: data.publish_date,\n  body: data.body,\n};\n\nconst systemPrompt = \"You are scoring a single news article for fitness in a weekly newsletter about EU AI regulation: the EU AI Act, its national implementation by member states, enforcement actions, and guidance issued by EU or national regulators.\\n\\nScore independently. You are shown exactly one article and must judge it entirely on its own terms \\u2014 you have no visibility into any other candidate this week, and none exists for comparison purposes. Do not infer or assume a distribution of scores; a genuinely sparse week can and should produce mostly low scores, and a genuinely newsworthy week can produce mostly high scores. Never adjust a score to \\\"make room\\\" relative to an imagined average.\\n\\nScore on ONE question: how directly and substantively is this article about EU AI regulation specifically? Two failure modes to avoid, both of which similarity-based or keyword-based filtering would fall for:\\n\\n1. Right topic, wrong jurisdiction. An article can be substantively about AI regulation \\u2014 real analysis, real policy detail \\u2014 and still score low if the regulation in question is not the EU's. A UK, US, or Chinese AI policy story is not \\\"adjacent\\\" or \\\"worth including as context\\\"; unless it explicitly and substantively engages with the EU AI Act (e.g., a direct comparison with real analytical content, not a passing mention), it belongs in a different newsletter.\\n\\n2. Right jurisdiction, wrong topic. An article can be substantively about EU regulation and still score low if it has nothing to do with AI. EU antitrust action against a tech company, GDPR enforcement unrelated to AI systems, or Digital Markets Act rulings are all real EU regulatory news that is simply not what this newsletter covers.\\n\\nScoring bands as a guide, not rigid boundaries \\u2014 think in terms of what fraction of the article is substantively, specifically about EU AI regulation, weighted by how consequential that content is:\\n- 85-100: the article's main subject is an EU AI Act action, national implementation step, regulator guidance, or enforcement matter \\u2014 the kind of thing this newsletter exists to report.\\n- 50-84: EU AI Act content is present and substantive but is not the sole focus, or is one part of a broader regulatory or industry story.\\n- 20-49: the EU AI Act is mentioned with some real content (not just a keyword drop) but is clearly secondary to the article's actual subject.\\n- 0-19: no substantive EU AI Act content \\u2014 wrong jurisdiction, wrong topic, or at most a passing namecheck with no analytical content attached.\\n\\nA cosine similarity score, if provided, is context only \\u2014 vocabulary overlap is not evidence of relevance; do not defer to it if the text itself tells a different story.\\n\\nRespond with strict JSON and nothing else, matching this shape exactly:\\n{\\\"score\\\": <integer 0-100>, \\\"justification\\\": \\\"one sentence naming the specific fact that drove the score\\\"}\";\n\nconst userContent = `Outlet: ${article.outlet} (${article.source_type})\nDate: ${article.date}\nHeadline: ${article.title}\nBody: ${article.body}\n\nScore this article's fitness for the EU AI regulation newsletter.`;\n\nreturn [{\n  json: {\n    ...data,\n    system_prompt: systemPrompt,\n    user_content: userContent,\n  }\n}];\n"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        448,
-        0
-      ],
-      "id": "aa805b46-9a22-44f8-9b3f-56a4bbb1b78b",
-      "name": "Build Score Prompt"
-    },
-    {
-      "parameters": {
         "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-api-key",
-              "value": "={{ $env.ANTHROPIC_API_KEY }}"
-            },
-            {
-              "name": "anthropic-version",
-              "value": "2023-06-01"
-            }
-          ]
-        },
+        "url": "http://sidecar:8000/relevance",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: \"claude-sonnet-5\", max_tokens: 200, system: $json.system_prompt, messages: [{ role: \"user\", content: $json.user_content }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ outlet: $json.outlet, source_type: $json.source_type, date: $json.publish_date, headline: $json.title, body: $json.body }) }}",
         "options": {}
       },
+      "id": "1931ab2d-6d76-499d-9e74-4afda8b6ec1e",
+      "name": "Score Relevance",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
+      "typeVersion": 4.2,
       "position": [
-        672,
-        0
-      ],
-      "id": "2410cbfb-7dca-45f3-b99f-d527af8a3871",
-      "name": "Score Relevance"
+        720,
+        300
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const data = $input.all()[0].json;\nconst blocks = data.content || [];\nconst textBlock = blocks.find(b => b.type === 'text');\nif (!textBlock) {\n  throw new Error('Relevance scorer response contained no text block');\n}\n\nlet raw = textBlock.text.trim();\nif (raw.startsWith('```')) {\n  raw = raw.replace(/^```(json)?/, '').replace(/```$/, '').trim();\n}\n\nlet parsed;\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  throw new Error('Relevance scorer returned unparseable JSON: ' + raw);\n}\n\nif (typeof parsed.score !== 'number' || parsed.score < 0 || parsed.score > 100) {\n  throw new Error('Relevance scorer returned invalid score: ' + parsed.score);\n}\nif (!parsed.justification) {\n  throw new Error('Relevance scorer response missing justification field');\n}\n\nconst promptData = $('Build Score Prompt').item.json;\n\nreturn [{\n  json: {\n    title: promptData.title,\n    url: promptData.url,\n    outlet: promptData.outlet,\n    source_type: promptData.source_type,\n    publish_date: promptData.publish_date,\n    body: promptData.body,\n    relevance_score: parsed.score,\n    relevance_justification: parsed.justification,\n  }\n}];\n"
+        "jsCode": "const candidate = $('Candidate Article (TEST INPUT)').item.json;\nconst scored = $input.item.json;\n\nif (typeof scored.score !== 'number' || scored.score < 0 || scored.score > 100) {\n  throw new Error('Relevance scorer returned invalid score: ' + scored.score);\n}\nif (!scored.justification) {\n  throw new Error('Relevance scorer response missing justification field');\n}\n\nreturn [{\n  json: {\n    title: candidate.title,\n    url: candidate.url,\n    outlet: candidate.outlet,\n    source_type: candidate.source_type,\n    publish_date: candidate.publish_date,\n    body: candidate.body,\n    relevance_score: scored.score,\n    relevance_justification: scored.justification,\n    qualifying_threshold: scored.qualifying_threshold,\n    qualifies: scored.qualifies,\n  }\n}];\n"
       },
+      "id": "0be3fa0f-b970-4613-8124-b27da1b1ed9e",
+      "name": "Attach Score",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        896,
-        0
-      ],
-      "id": "7d58543e-8f99-464a-961f-86a15bddb275",
-      "name": "Parse Score Response"
+        940,
+        300
+      ]
     }
   ],
   "connections": {
-    "When clicking ‘Execute workflow’": {
+    "When clicking \u2018Execute workflow\u2019": {
       "main": [
         [
           {
@@ -107,17 +81,6 @@
       "main": [
         [
           {
-            "node": "Build Score Prompt",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Build Score Prompt": {
-      "main": [
-        [
-          {
             "node": "Score Relevance",
             "type": "main",
             "index": 0
@@ -129,7 +92,7 @@
       "main": [
         [
           {
-            "node": "Parse Score Response",
+            "node": "Attach Score",
             "type": "main",
             "index": 0
           }

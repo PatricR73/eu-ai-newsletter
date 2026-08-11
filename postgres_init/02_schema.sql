@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS stories (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     title TEXT NOT NULL,
-    url TEXT NOT NULL,
+    url TEXT NOT NULL UNIQUE,
     outlet TEXT NOT NULL,
     source_type TEXT NOT NULL CHECK (source_type IN ('official', 'news')),
     publish_date DATE NOT NULL,

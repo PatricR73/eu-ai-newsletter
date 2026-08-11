@@ -1,0 +1,89 @@
+# EU AI Newsletter
+
+Weekly pipeline for an EU AI Act / national-implementation newsletter: embed candidates, score relevance, deduplicate same-event coverage, then (later) assemble and optionally email an issue.
+
+## Status
+
+| Slice | Piece | State |
+|-------|--------|--------|
+| 0 | Docker Compose stack | Done |
+| 1 | Embedding sidecar (`bge-small-en-v1.5`) | Done |
+| 2 | Labelled pairs + dedup thresholds | Done |
+| 3 | Dedup engine (Postgres + LLM judge) | Done — judge now via sidecar |
+| 4 | Relevance scoring | Offline + n8n wired to sidecar; not yet chained to ingest |
+| 5–9 | Ingest, ranking, HTML issue, SMTP | Not started |
+
+## Stack
+
+- **Postgres 16 + pgvector** — `stories`, `dedup_log`
+- **Sidecar (FastAPI)** — `POST /embed`, `POST /judge`, `POST /relevance`, threshold GETs
+- **n8n** — workflow orchestration (pinned image tag in `docker-compose.yml`)
+
+Ports: Postgres `5432`, sidecar `127.0.0.1:8001`, n8n `5679`.
+
+## Quick start
+
+```bash
+cp .env.example .env
+# set ANTHROPIC_API_KEY and change default passwords
+
+docker compose up --build -d
+curl -s http://127.0.0.1:8001/health
+```
+
+Import workflows from `n8n/workflows/` in the n8n UI (they are also mounted at `/data/workflows`).
+
+### Existing Postgres volume
+
+Fresh volumes pick up `UNIQUE (url)` from `postgres_init/02_schema.sql`. For an older volume:
+
+```bash
+docker compose exec -T postgres \
+  psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+  < scripts/migrate_stories_url_unique.sql
+```
+
+## Sidecar API
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/health` | Model + API key status |
+| GET | `/thresholds/dedup` | `auto_distinct_below` / `auto_match_above` from `config/` |
+| GET | `/thresholds/relevance` | `qualifying_threshold` from `config/` |
+| POST | `/embed` | `{"text": "..."}` → 384-d normalized vector |
+| POST | `/judge` | Ambiguous-band MATCH/DISTINCT (prompt in `scripts/llm_judge.py`) |
+| POST | `/relevance` | 0–100 score + `qualifies` (prompt in `scripts/relevance_scorer.py`) |
+
+n8n should call these endpoints instead of inlining Anthropic prompts.
+
+## Offline harnesses
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r scripts/requirements.txt
+# sidecar must be up for embedding-dependent scripts
+python scripts/test_judge.py
+python scripts/test_relevance.py
+```
+
+## Sidecar tests
+
+```bash
+# from repo root, with image build context
+docker compose build sidecar
+docker compose run --rm --no-deps sidecar pytest -q
+```
+
+Or locally (needs torch + model download):
+
+```bash
+cd sidecar
+pip install -r requirements.txt
+# copy or PYTHONPATH the judge/scorer modules — prefer docker compose run above
+```
+
+## Config
+
+- `config/dedup_thresholds.json` — similarity auto bands
+- `config/relevance_threshold.json` — qualifying score (default 50)
+- `fixtures/` — labelled eval sets and last run logs

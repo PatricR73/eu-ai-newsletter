@@ -18,13 +18,24 @@ services:
       retries: 10
 
   sidecar:
-    build: ./sidecar
+    build:
+      context: .
+      dockerfile: sidecar/Dockerfile
     restart: unless-stopped
     ports:
-      - "8001:8000"
+      - "127.0.0.1:8001:8000"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      JUDGE_MODEL: ${JUDGE_MODEL:-claude-sonnet-5}
+      RELEVANCE_MODEL: ${RELEVANCE_MODEL:-claude-sonnet-5}
+      CONFIG_DIR: /app/config
+    volumes:
+      - ./config:/app/config:ro
+      - ./scripts/llm_judge.py:/app/llm_judge.py:ro
+      - ./scripts/relevance_scorer.py:/app/relevance_scorer.py:ro
 
   n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
+    image: docker.n8n.io/n8nio/n8n:1.123.69
     restart: unless-stopped
     ports:
       - "5679:5678"
@@ -44,6 +55,8 @@ services:
       - ./n8n_data:/home/node/.n8n
       - ./out:/data/out
       - ./fixtures:/data/fixtures
+      - ./config:/data/config:ro
+      - ./n8n/workflows:/data/workflows:ro
     depends_on:
       postgres:
         condition: service_healthy
