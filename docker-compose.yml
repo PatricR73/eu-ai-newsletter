@@ -35,6 +35,7 @@ services:
       - ./scripts/llm_judge.py:/app/llm_judge.py:ro
       - ./scripts/relevance_scorer.py:/app/relevance_scorer.py:ro
       - ./scripts/summarizer.py:/app/summarizer.py:ro
+      - ./scripts/_llm_common.py:/app/_llm_common.py:ro
 
   n8n:
     image: docker.n8n.io/n8nio/n8n:1.123.69

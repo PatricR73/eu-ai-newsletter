@@ -19,25 +19,15 @@ import sys
 from pathlib import Path
 
 import anthropic
-import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from llm_judge import judge_pair, MalformedJudgeResponse  # noqa: E402
+from _similarity import cosine, embed  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES_PATH = ROOT / "fixtures" / "labelled_pairs.json"
 THRESHOLDS_PATH = ROOT / "config" / "dedup_thresholds.json"
 LOG_PATH = ROOT / "fixtures" / "judge_test_log.json"
-
-
-def embed(sidecar_url: str, text: str) -> list[float]:
-    resp = requests.post(f"{sidecar_url}/embed", json={"text": text}, timeout=30)
-    resp.raise_for_status()
-    return resp.json()["embedding"]
-
-
-def cosine(a: list[float], b: list[float]) -> float:
-    return sum(x * y for x, y in zip(a, b))
 
 
 def main():

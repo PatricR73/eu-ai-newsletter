@@ -10,6 +10,8 @@ import os
 
 import anthropic
 
+from _llm_common import call_with_retry, strip_json_fences
+
 JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "claude-sonnet-5")
 
 SYSTEM_PROMPT = """You are adjudicating whether two news items about EU AI regulation describe the SAME specific event or DIFFERENT specific events.
@@ -55,13 +57,7 @@ class MalformedJudgeResponse(Exception):
 
 
 def _parse_response(text: str) -> dict:
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.strip("`")
-        if text.startswith("json"):
-            text = text[4:]
-        text = text.strip()
-    obj = json.loads(text)
+    obj = json.loads(strip_json_fences(text))
     if obj.get("decision") not in ("MATCH", "DISTINCT"):
         raise MalformedJudgeResponse(f"invalid decision field: {obj.get('decision')!r}")
     if not obj.get("reasoning"):
@@ -78,25 +74,4 @@ def judge_pair(client: anthropic.Anthropic, article_a: dict, article_b: dict, sc
         b_outlet=article_b["outlet"], b_source_type=article_b["source_type"],
         b_date=article_b["date"], b_headline=article_b["headline"], b_body=article_b["body"],
     )
-    messages = [{"role": "user", "content": user_content}]
-
-    for attempt in range(2):
-        response = client.messages.create(
-            model=JUDGE_MODEL,
-            max_tokens=300,
-            system=SYSTEM_PROMPT,
-            messages=messages,
-        )
-        text_blocks = [b.text for b in response.content if b.type == "text"]
-        raw_text = text_blocks[0] if text_blocks else ""
-        try:
-            return _parse_response(raw_text)
-        except (json.JSONDecodeError, MalformedJudgeResponse) as e:
-            if attempt == 0:
-                messages.append({"role": "assistant", "content": raw_text})
-                messages.append({"role": "user", "content": (
-                    f"That response could not be parsed as the required JSON ({e}). "
-                    "Respond with ONLY the JSON object, no other text."
-                )})
-                continue
-            raise MalformedJudgeResponse(f"judge returned unparseable response twice: {raw_text!r}") from e
+    return call_with_retry(client, JUDGE_MODEL, SYSTEM_PROMPT, user_content, 300, _parse_response, MalformedJudgeResponse, "judge")

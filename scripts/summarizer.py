@@ -9,6 +9,8 @@ import os
 
 import anthropic
 
+from _llm_common import call_with_retry, strip_json_fences
+
 SUMMARIZER_MODEL = os.environ.get("SUMMARIZER_MODEL", "claude-sonnet-5")
 
 SYSTEM_PROMPT = """You write for a weekly newsletter read by compliance officers, in-house counsel, and policy staff who need to track EU AI regulation without reading primary sources themselves. House style:
@@ -40,13 +42,7 @@ class MalformedSummaryResponse(Exception):
 
 
 def _parse_response(text: str) -> dict:
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.strip("`")
-        if text.startswith("json"):
-            text = text[4:]
-        text = text.strip()
-    obj = json.loads(text)
+    obj = json.loads(strip_json_fences(text))
     if not obj.get("summary"):
         raise MalformedSummaryResponse("missing summary field")
     if not obj.get("analysis"):
@@ -60,25 +56,4 @@ def summarize_article(client: anthropic.Anthropic, article: dict) -> dict:
         outlet=article["outlet"], source_type=article["source_type"],
         date=article["date"], headline=article["headline"], body=article["body"],
     )
-    messages = [{"role": "user", "content": user_content}]
-
-    for attempt in range(2):
-        response = client.messages.create(
-            model=SUMMARIZER_MODEL,
-            max_tokens=1500,
-            system=SYSTEM_PROMPT,
-            messages=messages,
-        )
-        text_blocks = [b.text for b in response.content if b.type == "text"]
-        raw_text = text_blocks[0] if text_blocks else ""
-        try:
-            return _parse_response(raw_text)
-        except (json.JSONDecodeError, MalformedSummaryResponse) as e:
-            if attempt == 0:
-                messages.append({"role": "assistant", "content": raw_text})
-                messages.append({"role": "user", "content": (
-                    f"That response could not be parsed as the required JSON ({e}). "
-                    "Respond with ONLY the JSON object, no other text."
-                )})
-                continue
-            raise MalformedSummaryResponse(f"summarizer returned unparseable response twice: {raw_text!r}") from e
+    return call_with_retry(client, SUMMARIZER_MODEL, SYSTEM_PROMPT, user_content, 1500, _parse_response, MalformedSummaryResponse, "summarizer")

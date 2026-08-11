@@ -17,6 +17,8 @@ import os
 
 import anthropic
 
+from _llm_common import call_with_retry, strip_json_fences
+
 SCORER_MODEL = os.environ.get("RELEVANCE_MODEL", "claude-sonnet-5")
 
 SYSTEM_PROMPT = """You are scoring a single news article for fitness in a weekly newsletter about EU AI regulation: the EU AI Act, its national implementation by member states, enforcement actions, and guidance issued by EU or national regulators.
@@ -53,13 +55,7 @@ class MalformedScorerResponse(Exception):
 
 
 def _parse_response(text: str) -> dict:
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.strip("`")
-        if text.startswith("json"):
-            text = text[4:]
-        text = text.strip()
-    obj = json.loads(text)
+    obj = json.loads(strip_json_fences(text))
     score = obj.get("score")
     if not isinstance(score, int) or not (0 <= score <= 100):
         raise MalformedScorerResponse(f"invalid score field: {score!r}")
@@ -74,25 +70,4 @@ def score_article(client: anthropic.Anthropic, article: dict) -> dict:
         outlet=article["outlet"], source_type=article["source_type"],
         date=article["date"], headline=article["headline"], body=article["body"],
     )
-    messages = [{"role": "user", "content": user_content}]
-
-    for attempt in range(2):
-        response = client.messages.create(
-            model=SCORER_MODEL,
-            max_tokens=200,
-            system=SYSTEM_PROMPT,
-            messages=messages,
-        )
-        text_blocks = [b.text for b in response.content if b.type == "text"]
-        raw_text = text_blocks[0] if text_blocks else ""
-        try:
-            return _parse_response(raw_text)
-        except (json.JSONDecodeError, MalformedScorerResponse) as e:
-            if attempt == 0:
-                messages.append({"role": "assistant", "content": raw_text})
-                messages.append({"role": "user", "content": (
-                    f"That response could not be parsed as the required JSON ({e}). "
-                    "Respond with ONLY the JSON object, no other text."
-                )})
-                continue
-            raise MalformedScorerResponse(f"scorer returned unparseable response twice: {raw_text!r}") from e
+    return call_with_retry(client, SCORER_MODEL, SYSTEM_PROMPT, user_content, 200, _parse_response, MalformedScorerResponse, "scorer")
