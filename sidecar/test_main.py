@@ -144,3 +144,38 @@ def test_relevance_success(client, monkeypatch):
     assert body["score"] == 12
     assert body["qualifying_threshold"] == 50
     assert body["qualifies"] is False
+
+
+def test_summarize_requires_api_key(client, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    resp = client.post(
+        "/summarize",
+        json={
+            "outlet": "A",
+            "source_type": "news",
+            "date": "2026-01-01",
+            "headline": "H1",
+            "body": "B1",
+        },
+    )
+    assert resp.status_code == 503
+
+
+def test_summarize_success(client, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    with patch("main.anthropic.Anthropic", return_value=MagicMock()), patch(
+        "main.summarize_article",
+        return_value={"summary": "Summary text.", "analysis": "Analysis text."},
+    ):
+        resp = client.post(
+            "/summarize",
+            json={
+                "outlet": "A",
+                "source_type": "news",
+                "date": "2026-01-01",
+                "headline": "H1",
+                "body": "B1",
+            },
+        )
+    assert resp.status_code == 200
+    assert resp.json() == {"summary": "Summary text.", "analysis": "Analysis text."}

@@ -28,11 +28,13 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
       JUDGE_MODEL: ${JUDGE_MODEL:-claude-sonnet-5}
       RELEVANCE_MODEL: ${RELEVANCE_MODEL:-claude-sonnet-5}
+      SUMMARIZER_MODEL: ${SUMMARIZER_MODEL:-claude-sonnet-5}
       CONFIG_DIR: /app/config
     volumes:
       - ./config:/app/config:ro
       - ./scripts/llm_judge.py:/app/llm_judge.py:ro
       - ./scripts/relevance_scorer.py:/app/relevance_scorer.py:ro
+      - ./scripts/summarizer.py:/app/summarizer.py:ro
 
   n8n:
     image: docker.n8n.io/n8nio/n8n:1.123.69
@@ -41,6 +43,7 @@ services:
       - "5679:5678"
     environment:
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_RUNNERS_ENABLED: "true"
       N8N_BASIC_AUTH_ACTIVE: ${N8N_BASIC_AUTH_ACTIVE}
       N8N_BASIC_AUTH_USER: ${N8N_BASIC_AUTH_USER}
       N8N_BASIC_AUTH_PASSWORD: ${N8N_BASIC_AUTH_PASSWORD}

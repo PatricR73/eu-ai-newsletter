@@ -1,0 +1,108 @@
+{
+  "name": "Summarizer",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f1a1b1c1-0001-4001-8001-000000000001",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"headline\": \"EU begins enforcing AI Act, putting AI models under the microscope\",\n  \"url\": \"https://www.helpnetsecurity.com/2026/08/04/eu-ai-act-enforcement-ai-models/\",\n  \"outlet\": \"Help Net Security\",\n  \"source_type\": \"news\",\n  \"date\": \"2026-08-04\",\n  \"body\": \"Europe's fight to regulate AI models moved from paper to practice on 2 August 2026, when the European Commission's AI Office and national authorities began enforcing the AI Act. On the same date, new transparency rules took effect, requiring certain AI systems to tell users when they're interacting with AI and when content has been generated or altered by it. Under these rules, chatbots have to identify themselves as automated systems, deepfakes need a label, and machine-made or edited content must carry machine-readable marks so it can be detected automatically. Companies that ignore these obligations risk fines of up to €15 million or 3% of their worldwide annual turnover, whichever is higher.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f1a1b1c1-0002-4002-8002-000000000002",
+      "name": "Qualifying Article (TEST INPUT)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://sidecar:8000/summarize",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ outlet: $json.outlet, source_type: $json.source_type, date: $json.date, headline: $json.headline, body: $json.body }) }}",
+        "options": {}
+      },
+      "id": "f1a1b1c1-0003-4003-8003-000000000003",
+      "name": "Summarize Article",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const candidate = $('Qualifying Article (TEST INPUT)').item.json;\nconst summarized = $input.item.json;\n\nif (!summarized.summary) {\n  throw new Error('Summarizer response missing summary field');\n}\nif (!summarized.analysis) {\n  throw new Error('Summarizer response missing analysis field');\n}\n\nreturn [{\n  json: {\n    headline: candidate.headline,\n    url: candidate.url,\n    outlet: candidate.outlet,\n    source_type: candidate.source_type,\n    date: candidate.date,\n    body: candidate.body,\n    summary: summarized.summary,\n    analysis: summarized.analysis,\n  }\n}];\n"
+      },
+      "id": "f1a1b1c1-0004-4004-8004-000000000004",
+      "name": "Attach Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Qualifying Article (TEST INPUT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualifying Article (TEST INPUT)": {
+      "main": [
+        [
+          {
+            "node": "Summarize Article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Article": {
+      "main": [
+        [
+          {
+            "node": "Attach Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "tags": []
+}

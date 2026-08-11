@@ -20,6 +20,7 @@ from sentence_transformers import SentenceTransformer
 
 from llm_judge import MalformedJudgeResponse, judge_pair
 from relevance_scorer import MalformedScorerResponse, score_article
+from summarizer import MalformedSummaryResponse, summarize_article
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
 CONFIG_DIR = Path(os.environ.get("CONFIG_DIR", "/app/config"))
@@ -101,6 +102,19 @@ class RelevanceResponse(BaseModel):
     qualifies: bool
 
 
+class SummarizeRequest(BaseModel):
+    outlet: str
+    source_type: str
+    date: str
+    headline: str
+    body: str
+
+
+class SummarizeResponse(BaseModel):
+    summary: str
+    analysis: str
+
+
 @app.get("/health")
 def health():
     return {
@@ -167,3 +181,15 @@ def relevance(req: RelevanceRequest):
         qualifying_threshold=threshold,
         qualifies=score >= threshold,
     )
+
+
+@app.post("/summarize", response_model=SummarizeResponse)
+def summarize(req: SummarizeRequest):
+    client = _anthropic_client()
+    try:
+        result = summarize_article(client, req.model_dump())
+    except MalformedSummaryResponse as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+    except anthropic.APIError as e:
+        raise HTTPException(status_code=502, detail=f"anthropic error: {e}") from e
+    return SummarizeResponse(**result)

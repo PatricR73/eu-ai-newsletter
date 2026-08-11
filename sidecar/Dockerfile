@@ -8,7 +8,7 @@ RUN pip install --no-cache-dir --default-timeout=120 --retries=10 \
     -r requirements.txt
 
 COPY sidecar/main.py sidecar/test_main.py ./
-COPY scripts/llm_judge.py scripts/relevance_scorer.py ./
+COPY scripts/llm_judge.py scripts/relevance_scorer.py scripts/summarizer.py ./
 COPY config ./config
 
 ENV CONFIG_DIR=/app/config
