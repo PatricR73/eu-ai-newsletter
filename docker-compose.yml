@@ -54,6 +54,7 @@ services:
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
       SMTP_FROM: ${SMTP_FROM}
+      SMTP_TO: ${SMTP_TO}
     volumes:
       - ./n8n_data:/home/node/.n8n
       - ./out:/data/out

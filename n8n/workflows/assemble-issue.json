@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-08-11T22:49:27.238Z",
+  "updatedAt": "2026-08-11T23:01:01.197Z",
   "createdAt": "2026-08-11T22:46:45.702Z",
   "id": "5CWNhAmVCRgVPbOW",
-  "name": "Assemble Issue",
+  "name": "Assemble & Send Issue",
   "description": null,
   "active": false,
   "isArchived": false,
@@ -25,10 +25,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        -544,
-        -96
+        0,
+        0
       ],
-      "id": "a6774b0e-2dac-4a52-b257-20fe50a1575e",
+      "id": "45117ac6-1556-4fcf-981c-90377ade75e8",
       "name": "Weekly Assembly Time"
     },
     {
@@ -40,10 +40,10 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        -320,
-        -96
+        224,
+        0
       ],
-      "id": "27666c64-2d9d-4509-ac7d-500cf9c86089",
+      "id": "b9baeef2-c508-4730-92b3-b23e92baebd7",
       "name": "Select Issue Stories",
       "credentials": {
         "postgres": {
@@ -54,15 +54,15 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst items = $input.all();\nconst stories = items.map((i) => i.json);\n\nfunction escapeHtml(s) {\n  if (s === null || s === undefined) return '';\n  return String(s)\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n}\n\nfunction formatDate(d) {\n  if (!d) return '';\n  const dt = new Date(d);\n  return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });\n}\n\nconst issueDate = stories.length > 0 ? String(stories[0].issue_date).slice(0, 10) : new Date().toISOString().slice(0, 10);\nconst issueDateFormatted = formatDate(issueDate);\n\nconst storyBlocks = stories.map((s) => {\n  const sourceLabel = s.source_type === 'official' ? 'Official source' : 'News';\n  return `\n        <tr>\n          <td style=\"padding: 28px 0; border-top: 1px solid #e2e2e2;\">\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n              <tr>\n                <td style=\"font-family: Georgia, 'Times New Roman', serif; font-size: 20px; line-height: 1.35; color: #1a1a1a; font-weight: bold; padding-bottom: 6px;\">\n                  <a href=\"${escapeHtml(s.url)}\" style=\"color: #1a1a1a; text-decoration: none;\">${escapeHtml(s.title)}</a>\n                </td>\n              </tr>\n              <tr>\n                <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; color: #6b6b6b; padding-bottom: 12px; letter-spacing: 0.02em;\">\n                  ${escapeHtml(s.outlet)} &middot; ${sourceLabel} &middot; ${formatDate(s.publish_date)}\n                </td>\n              </tr>\n              <tr>\n                <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #2b2b2b; padding-bottom: 14px;\">\n                  ${escapeHtml(s.summary)}\n                </td>\n              </tr>\n              <tr>\n                <td style=\"background-color: #f4f6f8; border-left: 3px solid #1a3d5c; padding: 12px 16px;\">\n                  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n                    <tr>\n                      <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; color: #1a3d5c; padding-bottom: 6px;\">\n                        Analysis\n                      </td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #3a3a3a;\">\n                        ${escapeHtml(s.analysis)}\n                      </td>\n                    </tr>\n                  </table>\n                </td>\n              </tr>\n              <tr>\n                <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; padding-top: 10px;\">\n                  <a href=\"${escapeHtml(s.url)}\" style=\"color: #1a3d5c;\">Read the source &rarr;</a>\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>`;\n}).join('\\n');\n\nconst emptyState = `\n        <tr>\n          <td style=\"padding: 40px 0; font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; color: #6b6b6b; text-align: center;\">\n            No stories qualified for this issue.\n          </td>\n        </tr>`;\n\nconst html = `<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>EU AI Act Weekly &mdash; ${escapeHtml(issueDateFormatted)}</title>\n</head>\n<body style=\"margin: 0; padding: 0; background-color: #ffffff;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color: #ffffff;\">\n    <tr>\n      <td align=\"center\">\n        <table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 600px; width: 100%;\">\n          <tr>\n            <td style=\"padding: 32px 0 20px 0; border-bottom: 2px solid #1a1a1a;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n                <tr>\n                  <td style=\"font-family: Georgia, 'Times New Roman', serif; font-size: 26px; font-weight: bold; color: #1a1a1a;\">\n                    EU AI Act Weekly\n                  </td>\n                </tr>\n                <tr>\n                  <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; color: #6b6b6b; padding-top: 4px;\">\n                    ${escapeHtml(issueDateFormatted)} &middot; ${stories.length} ${stories.length === 1 ? 'story' : 'stories'}\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n          ${stories.length > 0 ? storyBlocks : emptyState}\n          <tr>\n            <td style=\"padding: 28px 0 40px 0; border-top: 1px solid #e2e2e2; font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; color: #9a9a9a;\">\n              Generated automatically from tracked EU AI Act and national-implementation coverage. Sources linked above.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>\n`;\n\nconst buffer = Buffer.from(html, 'utf-8');\nconst binary = await helpers.prepareBinaryData(buffer, `issue-${issueDate}.html`, 'text/html');\n\nreturn [{\n  json: {\n    issue_date: issueDate,\n    story_count: stories.length,\n  },\n  binary: {\n    data: binary,\n  },\n}];\n"
+        "jsCode": "\nconst items = $input.all();\nconst stories = items.map((i) => i.json);\n\nfunction escapeHtml(s) {\n  if (s === null || s === undefined) return '';\n  return String(s)\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n}\n\nfunction formatDate(d) {\n  if (!d) return '';\n  const dt = new Date(d);\n  return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });\n}\n\nconst issueDate = stories.length > 0 ? String(stories[0].issue_date).slice(0, 10) : new Date().toISOString().slice(0, 10);\nconst issueDateFormatted = formatDate(issueDate);\n\nconst storyBlocks = stories.map((s) => {\n  const sourceLabel = s.source_type === 'official' ? 'Official source' : 'News';\n  return `\n        <tr>\n          <td style=\"padding: 28px 0; border-top: 1px solid #e2e2e2;\">\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n              <tr>\n                <td style=\"font-family: Georgia, 'Times New Roman', serif; font-size: 20px; line-height: 1.35; color: #1a1a1a; font-weight: bold; padding-bottom: 6px;\">\n                  <a href=\"${escapeHtml(s.url)}\" style=\"color: #1a1a1a; text-decoration: none;\">${escapeHtml(s.title)}</a>\n                </td>\n              </tr>\n              <tr>\n                <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; color: #6b6b6b; padding-bottom: 12px; letter-spacing: 0.02em;\">\n                  ${escapeHtml(s.outlet)} &middot; ${sourceLabel} &middot; ${formatDate(s.publish_date)}\n                </td>\n              </tr>\n              <tr>\n                <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #2b2b2b; padding-bottom: 14px;\">\n                  ${escapeHtml(s.summary)}\n                </td>\n              </tr>\n              <tr>\n                <td style=\"background-color: #f4f6f8; border-left: 3px solid #1a3d5c; padding: 12px 16px;\">\n                  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n                    <tr>\n                      <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; color: #1a3d5c; padding-bottom: 6px;\">\n                        Analysis\n                      </td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #3a3a3a;\">\n                        ${escapeHtml(s.analysis)}\n                      </td>\n                    </tr>\n                  </table>\n                </td>\n              </tr>\n              <tr>\n                <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; padding-top: 10px;\">\n                  <a href=\"${escapeHtml(s.url)}\" style=\"color: #1a3d5c;\">Read the source &rarr;</a>\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>`;\n}).join('\\n');\n\nconst emptyState = `\n        <tr>\n          <td style=\"padding: 40px 0; font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; color: #6b6b6b; text-align: center;\">\n            No stories qualified for this issue.\n          </td>\n        </tr>`;\n\nconst html = `<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>EU AI Act Weekly &mdash; ${escapeHtml(issueDateFormatted)}</title>\n</head>\n<body style=\"margin: 0; padding: 0; background-color: #ffffff;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color: #ffffff;\">\n    <tr>\n      <td align=\"center\">\n        <table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 600px; width: 100%;\">\n          <tr>\n            <td style=\"padding: 32px 0 20px 0; border-bottom: 2px solid #1a1a1a;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n                <tr>\n                  <td style=\"font-family: Georgia, 'Times New Roman', serif; font-size: 26px; font-weight: bold; color: #1a1a1a;\">\n                    EU AI Act Weekly\n                  </td>\n                </tr>\n                <tr>\n                  <td style=\"font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; color: #6b6b6b; padding-top: 4px;\">\n                    ${escapeHtml(issueDateFormatted)} &middot; ${stories.length} ${stories.length === 1 ? 'story' : 'stories'}\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n          ${stories.length > 0 ? storyBlocks : emptyState}\n          <tr>\n            <td style=\"padding: 28px 0 40px 0; border-top: 1px solid #e2e2e2; font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; color: #9a9a9a;\">\n              Generated automatically from tracked EU AI Act and national-implementation coverage. Sources linked above.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>\n`;\n\nconst buffer = Buffer.from(html, 'utf-8');\nconst binary = await helpers.prepareBinaryData(buffer, `issue-${issueDate}.html`, 'text/html');\n\nreturn [{\n  json: {\n    issue_date: issueDate,\n    story_count: stories.length,\n    html: html,\n  },\n  binary: {\n    data: binary,\n  },\n}];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -96,
-        -96
+        448,
+        0
       ],
-      "id": "0cac22ca-80eb-4657-8753-1a29d4933233",
+      "id": "8c367d16-e053-40f9-9562-3cbd098ca12b",
       "name": "Build Issue HTML"
     },
     {
@@ -73,11 +73,71 @@
       "type": "n8n-nodes-base.writeBinaryFile",
       "typeVersion": 1,
       "position": [
-        128,
-        -96
+        672,
+        0
       ],
-      "id": "47b13aca-90c1-4e79-b1af-6672eea5739a",
+      "id": "dbc63d80-13d5-4771-9947-07072fcc7a39",
       "name": "Write Issue File"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "sendcond0001000000000001",
+              "leftValue": "={{ $env.SEND_EMAIL }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "sendcond0002000000000001",
+              "leftValue": "={{ $json.story_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        0
+      ],
+      "id": "04044e9d-f38c-48da-9c0d-86585fd5bf0e",
+      "name": "Should Send?"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.SMTP_FROM }}",
+        "toEmail": "={{ $env.SMTP_TO }}",
+        "subject": "=EU AI Act Weekly — {{ $json.issue_date }}",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "636d78ba-91f0-4f20-91d7-3f3f24e7498e",
+      "name": "Send Email",
+      "webhookId": "0c8d4a7c-ac5b-4dd7-a68f-f8845362e6b4"
     }
   ],
   "connections": {
@@ -113,6 +173,28 @@
           }
         ]
       ]
+    },
+    "Write Issue File": {
+      "main": [
+        [
+          {
+            "node": "Should Send?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Send?": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -123,9 +205,9 @@
     "templateCredsSetupCompleted": true
   },
   "pinData": {},
-  "versionId": "dd21632a-1afd-422c-be57-26ada15611e0",
+  "versionId": "e2ba5e52-05a6-4e43-b89a-67ee5c65ae35",
   "activeVersionId": null,
-  "versionCounter": 2,
+  "versionCounter": 3,
   "triggerCount": 0,
   "tags": [],
   "shared": [

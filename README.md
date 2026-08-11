@@ -14,14 +14,13 @@ Weekly pipeline for an EU AI Act / national-implementation newsletter: embed can
 | 5 | Summarization (sidecar `/summarize` + n8n workflow) | Done — chained into Ingest |
 | 6 | Ingest (RSS → dedup → relevance → summarize → save) | Verified end-to-end against live feeds; workflow left inactive (manual/schedule trigger present but not turned on) |
 | 7 | Ranking (`rank-issue.json` — top qualifying stories, weekly) | Verified end-to-end; workflow left inactive |
-| 8 | HTML issue assembly (`assemble-issue.json`) | Verified end-to-end; renders email-safe HTML to `out/issues/`; workflow left inactive |
-| 9 | SMTP send | Not started |
+| 8–9 | HTML issue assembly + SMTP send (`assemble-issue.json`) | Verified end-to-end (both the send-gate-closed and send-gate-open paths); renders email-safe HTML to `out/issues/`; sending requires a real SMTP credential (none configured) and `SEND_EMAIL=true`; workflow left inactive |
 
 ## Stack
 
 - **Postgres 16 + pgvector** — `stories` (now includes `relevance_score`, `qualifies`, `summary`, `analysis`), `dedup_log`
 - **Sidecar (FastAPI)** — `POST /embed`, `POST /judge`, `POST /relevance`, `POST /summarize`, threshold GETs
-- **n8n** — workflow orchestration (pinned image tag in `docker-compose.yml`). `n8n/workflows/ingest.json` is the main pipeline: 5 RSS feeds (`digital-strategy.ec.europa.eu`, Politico Europe, TechCrunch, The Verge, Help Net Security) → skip already-ingested URLs → dedup → relevance → summarize qualifying stories → save. `rank-issue.json` runs weekly, picks the top 15 qualifying stories not yet in an issue (by `relevance_score`), and stamps them with `issue_date`. `assemble-issue.json` runs right after and renders the latest `issue_date` batch into an email-safe HTML file at `out/issues/issue-<date>.html`.
+- **n8n** — workflow orchestration (pinned image tag in `docker-compose.yml`). `n8n/workflows/ingest.json` is the main pipeline: 5 RSS feeds (`digital-strategy.ec.europa.eu`, Politico Europe, TechCrunch, The Verge, Help Net Security) → skip already-ingested URLs → dedup → relevance → summarize qualifying stories → save. `rank-issue.json` runs weekly, picks the top 15 qualifying stories not yet in an issue (by `relevance_score`), and stamps them with `issue_date`. `assemble-issue.json` runs right after: renders the latest `issue_date` batch into an email-safe HTML file at `out/issues/issue-<date>.html`, then — only if `SEND_EMAIL=true` and there's at least one story — emails it via the `n8n-nodes-base.emailSend` node using an `smtp` credential (`SMTP_HOST`/`SMTP_USER`/`SMTP_PASSWORD` in `.env` configure that credential in the n8n UI; `SMTP_FROM`/`SMTP_TO` are read directly by the node).
 
 Ports: Postgres `5432`, sidecar `127.0.0.1:8001`, n8n `5679`.
 
