@@ -8,6 +8,11 @@ CREATE TABLE IF NOT EXISTS stories (
     body TEXT NOT NULL,
     embedding VECTOR(384) NOT NULL,
     issue_date DATE,
+    relevance_score SMALLINT,
+    relevance_justification TEXT,
+    qualifies BOOLEAN,
+    summary TEXT,
+    analysis TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

@@ -10,15 +10,16 @@ Weekly pipeline for an EU AI Act / national-implementation newsletter: embed can
 | 1 | Embedding sidecar (`bge-small-en-v1.5`) | Done |
 | 2 | Labelled pairs + dedup thresholds | Done |
 | 3 | Dedup engine (Postgres + LLM judge) | Done — judge now via sidecar |
-| 4 | Relevance scoring | Offline + n8n wired to sidecar; not yet chained to ingest |
-| 5 | Summarization (sidecar `/summarize` + n8n workflow) | Wired and verified end-to-end via n8n; blocked on a valid `ANTHROPIC_API_KEY` |
-| 6–9 | Ingest, ranking, HTML issue, SMTP | Not started |
+| 4 | Relevance scoring | Done — chained into Ingest |
+| 5 | Summarization (sidecar `/summarize` + n8n workflow) | Done — chained into Ingest |
+| 6 | Ingest (RSS → dedup → relevance → summarize → save) | Verified end-to-end against live feeds; workflow left inactive (manual/schedule trigger present but not turned on) |
+| 7–9 | Ranking, HTML issue, SMTP | Not started |
 
 ## Stack
 
-- **Postgres 16 + pgvector** — `stories`, `dedup_log`
-- **Sidecar (FastAPI)** — `POST /embed`, `POST /judge`, `POST /relevance`, threshold GETs
-- **n8n** — workflow orchestration (pinned image tag in `docker-compose.yml`)
+- **Postgres 16 + pgvector** — `stories` (now includes `relevance_score`, `qualifies`, `summary`, `analysis`), `dedup_log`
+- **Sidecar (FastAPI)** — `POST /embed`, `POST /judge`, `POST /relevance`, `POST /summarize`, threshold GETs
+- **n8n** — workflow orchestration (pinned image tag in `docker-compose.yml`). `n8n/workflows/ingest.json` is the main pipeline: 5 RSS feeds (`digital-strategy.ec.europa.eu`, Politico Europe, TechCrunch, The Verge, Help Net Security) → skip already-ingested URLs → dedup → relevance → summarize qualifying stories → save.
 
 Ports: Postgres `5432`, sidecar `127.0.0.1:8001`, n8n `5679`.
 
