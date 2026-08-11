@@ -11,7 +11,8 @@ Weekly pipeline for an EU AI Act / national-implementation newsletter: embed can
 | 2 | Labelled pairs + dedup thresholds | Done |
 | 3 | Dedup engine (Postgres + LLM judge) | Done — judge now via sidecar |
 | 4 | Relevance scoring | Offline + n8n wired to sidecar; not yet chained to ingest |
-| 5–9 | Ingest, ranking, HTML issue, SMTP | Not started |
+| 5 | Summarization (sidecar `/summarize` + n8n workflow) | Wired and verified end-to-end via n8n; blocked on a valid `ANTHROPIC_API_KEY` |
+| 6–9 | Ingest, ranking, HTML issue, SMTP | Not started |
 
 ## Stack
 
@@ -53,6 +54,7 @@ docker compose exec -T postgres \
 | POST | `/embed` | `{"text": "..."}` → 384-d normalized vector |
 | POST | `/judge` | Ambiguous-band MATCH/DISTINCT (prompt in `scripts/llm_judge.py`) |
 | POST | `/relevance` | 0–100 score + `qualifies` (prompt in `scripts/relevance_scorer.py`) |
+| POST | `/summarize` | `summary` + `analysis` for a qualifying story (prompt in `scripts/summarizer.py`) |
 
 n8n should call these endpoints instead of inlining Anthropic prompts.
 
