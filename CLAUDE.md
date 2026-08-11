@@ -15,7 +15,8 @@ Full setup/quick-start/API reference lives in `README.md` — don't duplicate it
 | 4 | Relevance scoring | Done — chained into Ingest |
 | 5 | Summarization (sidecar `/summarize` + n8n workflow) | Done — chained into Ingest |
 | 6 | Ingest (RSS → dedup → relevance → summarize → save) | Verified end-to-end against live feeds; workflow left inactive |
-| 7–9 | Ranking, HTML issue, SMTP | Not started |
+| 7 | Ranking (`rank-issue.json`) | Verified end-to-end; workflow left inactive |
+| 8–9 | HTML issue, SMTP | Not started |
 
 Work happens one slice at a time. Prefer a fresh conversation per slice rather than one long thread — see "Working in this repo" below.
 
@@ -24,11 +25,11 @@ Work happens one slice at a time. Prefer a fresh conversation per slice rather t
 - **Postgres 16 + pgvector** (`postgres_init/`) — `stories` (embeddings, HNSW index, plus `relevance_score`/`qualifies`/`summary`/`analysis`) and `dedup_log` tables.
 - **Sidecar** (`sidecar/main.py`, FastAPI) — the only thing that talks to Anthropic. Exposes `/embed`, `/judge`, `/relevance`, `/summarize`, threshold GETs. n8n workflows call this instead of inlining prompts.
 - **Prompt logic** lives in `scripts/llm_judge.py` (dedup judge), `scripts/relevance_scorer.py` (relevance), and `scripts/summarizer.py` (summary + analysis), imported by the sidecar.
-- **n8n** (`n8n/workflows/*.json`) — orchestration graphs, edited via the n8n UI then exported to this repo. `dedup-engine.json`, `relevance-scorer.json`, and `summarizer.json` are standalone per-piece test harnesses (manual trigger, hardcoded test input). `ingest.json` is the real pipeline: hourly Schedule Trigger → 5 RSS feeds → skip already-known URLs → the same dedup/relevance/summarize logic, chained → save to `stories`. It's currently inactive (toggle "Active" in the n8n UI to turn on real polling — that means real, recurring Anthropic spend). Note: the exported JSON files are not auto-synced into a running n8n instance — after editing a file, re-import it into the live workflow via the UI ("..." menu → Import from File, after clearing the canvas) rather than assuming the mounted `/data/workflows` folder keeps them in sync. Re-importing wipes node credentials — reattach via any one Postgres node (n8n propagates the credential to the others automatically) and Save before executing.
+- **n8n** (`n8n/workflows/*.json`) — orchestration graphs, edited via the n8n UI then exported to this repo. `dedup-engine.json`, `relevance-scorer.json`, and `summarizer.json` are standalone per-piece test harnesses (manual trigger, hardcoded test input). `ingest.json` is the real pipeline: hourly Schedule Trigger → 5 RSS feeds → skip already-known URLs → the same dedup/relevance/summarize logic, chained → save to `stories`. `rank-issue.json` runs weekly (Monday 06:00): picks the top 15 `qualifies = true AND issue_date IS NULL` stories by `relevance_score`, stamps them with today's date as `issue_date` so they won't be picked again. Both are currently inactive (toggle "Active" in the n8n UI to turn on real scheduling — `ingest.json` going active means real, recurring Anthropic spend). Note: the exported JSON files are not auto-synced into a running n8n instance — after editing a file, re-import it into the live workflow via the UI ("..." menu → Import from File, after clearing the canvas) rather than assuming the mounted `/data/workflows` folder keeps them in sync. Re-importing wipes node credentials — reattach via any one Postgres node (n8n propagates the credential to the others automatically) and Save before executing.
 - **Config** (`config/*.json`) — thresholds read by the sidecar at runtime, not hardcoded.
 - **Fixtures** (`fixtures/`) — labelled eval sets + last offline run logs, used by `scripts/test_*.py`.
 
-Data flow: RSS feeds → skip known URLs → embed → dedup check (similarity bands, ambiguous band goes to LLM judge) → insert if distinct → relevance score → summarize if qualifying → (future) rank/assemble/send.
+Data flow: RSS feeds → skip known URLs → embed → dedup check (similarity bands, ambiguous band goes to LLM judge) → insert if distinct → relevance score → summarize if qualifying → weekly: rank top qualifying stories into an issue → (future) assemble/send.
 
 ## Working in this repo
 

@@ -13,13 +13,14 @@ Weekly pipeline for an EU AI Act / national-implementation newsletter: embed can
 | 4 | Relevance scoring | Done — chained into Ingest |
 | 5 | Summarization (sidecar `/summarize` + n8n workflow) | Done — chained into Ingest |
 | 6 | Ingest (RSS → dedup → relevance → summarize → save) | Verified end-to-end against live feeds; workflow left inactive (manual/schedule trigger present but not turned on) |
-| 7–9 | Ranking, HTML issue, SMTP | Not started |
+| 7 | Ranking (`rank-issue.json` — top qualifying stories, weekly) | Verified end-to-end; workflow left inactive |
+| 8–9 | HTML issue, SMTP | Not started |
 
 ## Stack
 
 - **Postgres 16 + pgvector** — `stories` (now includes `relevance_score`, `qualifies`, `summary`, `analysis`), `dedup_log`
 - **Sidecar (FastAPI)** — `POST /embed`, `POST /judge`, `POST /relevance`, `POST /summarize`, threshold GETs
-- **n8n** — workflow orchestration (pinned image tag in `docker-compose.yml`). `n8n/workflows/ingest.json` is the main pipeline: 5 RSS feeds (`digital-strategy.ec.europa.eu`, Politico Europe, TechCrunch, The Verge, Help Net Security) → skip already-ingested URLs → dedup → relevance → summarize qualifying stories → save.
+- **n8n** — workflow orchestration (pinned image tag in `docker-compose.yml`). `n8n/workflows/ingest.json` is the main pipeline: 5 RSS feeds (`digital-strategy.ec.europa.eu`, Politico Europe, TechCrunch, The Verge, Help Net Security) → skip already-ingested URLs → dedup → relevance → summarize qualifying stories → save. `rank-issue.json` runs weekly, picks the top 15 qualifying stories not yet in an issue (by `relevance_score`), and stamps them with `issue_date`.
 
 Ports: Postgres `5432`, sidecar `127.0.0.1:8001`, n8n `5679`.
 
