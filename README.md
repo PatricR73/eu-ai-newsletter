@@ -10,8 +10,10 @@ weekly ranked issue → optional email); see Status below for what's running ver
 what still needs a human to flip on.
 
 ## Status
+<img width="1535" height="784" alt="image" src="https://github.com/user-attachments/assets/9cc35c8c-bfcf-4d27-b5a9-3c435642a268" />
 
 | Slice | Piece | State |
+
 |-------|--------|--------|
 | 0 | Docker Compose stack | Done |
 | 1 | Embedding sidecar (`bge-small-en-v1.5`) | Done |
@@ -84,6 +86,7 @@ python scripts/test_relevance.py
 docker compose build sidecar
 docker compose run --rm --no-deps sidecar pytest -q
 ```
+<img width="1568" height="766" alt="image" src="https://github.com/user-attachments/assets/fc9e130f-7a1c-4839-82d3-4f1e7dbe23d5" />
 
 Or locally (needs torch + model download):
 
