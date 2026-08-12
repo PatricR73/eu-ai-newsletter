@@ -1,6 +1,13 @@
 # EU AI Newsletter
 
-Weekly pipeline for an EU AI Act / national-implementation newsletter: embed candidates, score relevance, deduplicate same-event coverage, then (later) assemble and optionally email an issue.
+An automated pipeline that watches EU AI Act news and national-implementation
+coverage, filters it down to what's actually relevant (not just anything mentioning
+"AI" and "EU"), deduplicates the inevitable five outlets covering the same event, and
+summarizes each qualifying story — for compliance officers and legal/policy teams at
+companies who need to track this space but don't have time to read every outlet
+themselves. The pipeline is built end-to-end (RSS → dedup → relevance → summarize →
+weekly ranked issue → optional email); see Status below for what's running versus
+what still needs a human to flip on.
 
 ## Status
 
