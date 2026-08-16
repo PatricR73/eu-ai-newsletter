@@ -98,6 +98,9 @@ pip install -r requirements.txt
 ```
 
 ## Config
+---
+
+I build systems like this on contract — [hello@patricf.com](mailto:hello@patricf.com) · [patricf.com](https://patricf.com) · [Upwork](https://www.upwork.com/freelancers/~011c4532b0fb560f78)
 
 - `config/dedup_thresholds.json` — similarity auto bands
 - `config/relevance_threshold.json` — qualifying score (default 50)
