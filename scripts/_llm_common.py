@@ -1,8 +1,6 @@
-"""Shared helpers for the Anthropic-backed judge/scorer/summarizer modules.
-
-Not a standalone tool — imported by llm_judge.py, relevance_scorer.py, and
-summarizer.py, which otherwise each duplicated the same JSON-fence-stripping
-and retry-once-on-malformed-response logic.
+"""Shared helpers for the Anthropic-backed judge/scorer/summarizer modules:
+JSON-fence stripping and one retry on an unparseable response. Imported by
+llm_judge.py, relevance_scorer.py, and summarizer.py.
 """
 import json
 

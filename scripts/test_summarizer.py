@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
-Standalone smoke test for the summarizer, run against two real,
-already-verified articles (B1 from fixtures/labelled_pairs.json, R1 from
-fixtures/relevance_fixtures.json) before wiring anything into n8n.
+Smoke test for the summarizer against two real, already-verified articles
+(B1 from fixtures/labelled_pairs.json, R1 from fixtures/relevance_fixtures.json).
 
 Usage:
     ANTHROPIC_API_KEY=... python3 scripts/test_summarizer.py

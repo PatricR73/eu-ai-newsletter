@@ -1,9 +1,9 @@
 """
-Stage-2 dedup judge: adjudicates ambiguous-similarity-band pairs.
+Dedup judge for pairs in the ambiguous similarity band.
 
-Standalone module, no n8n involved. Used by scripts/test_judge.py for
-offline testing and later called the same way from the n8n dedup workflow
-(via a thin HTTP wrapper) so the prompt logic lives in exactly one place.
+The prompt logic lives here (and in relevance_scorer.py / summarizer.py) so
+it isn't duplicated across the sidecar and the n8n workflows. Called via the
+sidecar /judge endpoint and by scripts/test_judge.py offline.
 """
 import json
 import os

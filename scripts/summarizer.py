@@ -1,8 +1,6 @@
 """
-Summarizer: produces a house-style summary + analysis paragraph for a
-single story that has already survived dedup and cleared the relevance
-threshold. Standalone module, no n8n involved, mirroring llm_judge.py and
-relevance_scorer.py so the prompt logic lives in exactly one place.
+Summarizer: house-style summary + analysis for a story that survived dedup
+and cleared the relevance threshold.
 """
 import json
 import os

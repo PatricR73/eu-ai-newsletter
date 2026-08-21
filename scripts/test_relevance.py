@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
-Tests the relevance scorer (scripts/relevance_scorer.py) against every
-article in fixtures/relevance_fixtures.json, including deliberate hard
+Runs the relevance scorer (scripts/relevance_scorer.py) against every
+article in fixtures/relevance_fixtures.json, including the deliberate hard
 negatives (right topic/wrong jurisdiction, right jurisdiction/wrong topic).
 
-Each article is scored independently (its own API call, no knowledge of
-the others) matching how it will run in n8n. Reports score vs expected
-band, with full justification logged for every article, correct and
-incorrect alike.
+Each article is scored independently (own API call, no knowledge of the
+others), matching how n8n will call it. Reports score vs. expected band,
+with full justification logged for every article.
 
 Usage:
     ANTHROPIC_API_KEY=... python3 scripts/test_relevance.py

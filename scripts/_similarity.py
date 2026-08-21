@@ -1,8 +1,4 @@
-"""Shared sidecar-embedding + cosine-similarity helpers.
-
-Not a standalone tool — imported by tune_thresholds.py and test_judge.py,
-which otherwise each duplicated the same two functions.
-"""
+"""Shared embed + cosine helpers used by tune_thresholds.py and test_judge.py."""
 import requests
 
 

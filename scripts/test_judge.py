@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """
-Tests the Stage-2 LLM judge (scripts/llm_judge.py) against every labelled
-pair that falls in the ambiguous similarity band. Standalone, no n8n.
+Runs the dedup judge (scripts/llm_judge.py) against every labelled pair
+that falls in the ambiguous similarity band.
 
-Recomputes similarity live via the sidecar (same as tune_thresholds.py) so
-this stays reproducible without depending on a prior run's output, then
-calls the judge on every pair whose score falls inside config/dedup_thresholds.json's
-ambiguous_band, and reports judge decision vs. ground-truth label with full
-reasoning for every pair -- correct and incorrect alike.
+Similarity is recomputed live via the sidecar (same as tune_thresholds.py)
+so results don't depend on a prior run's output. Reports judge decision vs.
+ground-truth label, with full reasoning, for every pair.
 
 Usage:
     ANTHROPIC_API_KEY=... python3 scripts/test_judge.py [--sidecar-url http://localhost:8001]

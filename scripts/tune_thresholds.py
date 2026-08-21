@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """
-Standalone threshold-tuning script. No n8n involved.
-
 Embeds every article in fixtures/labelled_pairs.json via the sidecar's
 /embed endpoint, computes cosine similarity for every labelled pair, and
-reports the FULL sorted distribution (not just chosen thresholds) so the
-MATCH vs DISTINCT separation — or lack of it — is visible.
+prints the full sorted distribution so the MATCH/DISTINCT separation is
+visible before choosing thresholds.
 
 Usage:
     python3 scripts/tune_thresholds.py [--sidecar-url http://localhost:8001]

@@ -1,16 +1,10 @@
 """
-Relevance scorer: independently scores a single candidate article 0-100 for
-fitness in the EU AI regulation weekly newsletter.
+Relevance scorer: scores one article 0-100 for fitness in the weekly
+EU AI regulation newsletter.
 
-Standalone module, no n8n involved. Used by scripts/test_relevance.py for
-offline testing and later called the same way from the n8n workflow (via a
-thin HTTP wrapper) so the prompt logic lives in exactly one place.
-
-Deliberately independent, not comparative: each call sees exactly one
-article and must not be told about, or influenced by, any other candidate
-in the same run. This is what keeps a sparse week honest instead of getting
-padded with filler once weaker candidates are given something to look good
-next to.
+Independent by design: each call sees exactly one article and never learns
+about the other candidates, so a sparse week isn't padded with filler
+made to look good next to weaker entries.
 """
 import json
 import os

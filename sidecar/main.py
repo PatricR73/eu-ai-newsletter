@@ -1,4 +1,4 @@
-"""Embedding + LLM sidecar: single place for embed, judge, and relevance scoring."""
+"""Sidecar service: embeddings, dedup judging, relevance scoring, summarization."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-# Local pytest runs from sidecar/; Docker copies judge/scorer modules into /app.
+# pytest runs from sidecar/; Docker mounts the judge/scorer modules into /app.
 _SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 if _SCRIPTS.is_dir() and str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
@@ -31,7 +31,7 @@ model_holder: dict = {}
 def _load_json(name: str) -> dict:
     path = CONFIG_DIR / name
     if not path.is_file():
-        # Local/dev fallback when running pytest from sidecar/
+        # Fallback for local pytest runs.
         fallback = Path(__file__).resolve().parent.parent / "config" / name
         path = fallback if fallback.is_file() else path
     try:
