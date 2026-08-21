@@ -1,0 +1,19 @@
+#!/bin/sh
+# Pre-commit secret scan: runs gitleaks on staged changes.
+#
+# Why: the real ANTHROPIC_API_KEY lives in this repo's (gitignored) .env, and
+# the working tree frequently carries unrelated in-progress edits - one
+# reflexive "git add -A" would sweep a credential into a commit. .gitignore
+# guards env files; this hook guards everything else that reaches the index.
+#
+# Requires gitleaks on PATH (preinstalled on the author's machines). Skips
+# silently when gitleaks is missing so the hook never blocks work on a machine
+# without it; install gitleaks or run `gitleaks protect --staged` manually to
+# re-enable the check for a clone.
+#
+# Activate for a clone (one time, local config):
+#   git config core.hooksPath .githooks
+if ! command -v gitleaks >/dev/null 2>&1; then
+  exit 0
+fi
+exec gitleaks protect --staged --redact
